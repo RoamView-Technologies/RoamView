@@ -1932,8 +1932,8 @@
 				(hide yes)
 			)
 			(exclude_from_sim no)
-			(in_bom no)
-			(on_board no)
+			(in_bom yes)
+			(on_board yes)
 			(property "Reference" "#PWR"
 				(at 0 -6.35 0)
 				(effects
@@ -1969,7 +1969,16 @@
 					(hide yes)
 				)
 			)
-			(property "Description" ""
+			(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "global power"
 				(at 0 0 0)
 				(effects
 					(font
@@ -1984,7 +1993,7 @@
 						(xy 0 0) (xy 0 -1.27) (xy 1.27 -1.27) (xy 0 -2.54) (xy -1.27 -1.27) (xy 0 -1.27)
 					)
 					(stroke
-						(width 0.254)
+						(width 0)
 						(type default)
 					)
 					(fill
@@ -1996,8 +2005,7 @@
 				(pin power_in line
 					(at 0 0 270)
 					(length 0)
-					(hide yes)
-					(name "GND"
+					(name "~"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -2474,105 +2482,6 @@
 			)
 			(embedded_fonts no)
 		)
-	)
-	(text "5. I2C 400 kHz: IMU 0x68, INA260 0x40/41/44, TCA9534 0x20,"
-		(exclude_from_sim no)
-		(at 345.44 245.11 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "09576013-e9e0-58a1-b402-7b9ed6d0f782")
-	)
-	(text "1. ESP32 DevKit fed from +5V_B through D4."
-		(exclude_from_sim no)
-		(at 345.44 229.87 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "2bc03321-785a-5884-a171-09455abe66a9")
-	)
-	(text "7. IO0 / IO12 unused (strapping). TX0/RX0 left for USB."
-		(exclude_from_sim no)
-		(at 345.44 256.54 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "9b457d24-4d1a-5521-8b58-49a7155725e6")
-	)
-	(text "6. Pi UART 115200 8N1, 3.3 V both sides."
-		(exclude_from_sim no)
-		(at 345.44 252.73 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "a7e998b9-a1a6-56bd-92e0-7e1281a68ba0")
-	)
-	(text "2. R10-R15 hold driver inputs low: motors stopped during boot. PWM 20 kHz."
-		(exclude_from_sim no)
-		(at 345.44 233.68 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "ca9521af-2e6d-590e-95b8-352db3f916b0")
-	)
-	(text "3. Encoders at 5 V; 10k/20k dividers to 3.3 V."
-		(exclude_from_sim no)
-		(at 345.44 237.49 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "d4caec16-458c-591e-b65e-af7c35dfbf64")
-	)
-	(text "DESIGN NOTES"
-		(exclude_from_sim no)
-		(at 345.44 226.06 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "d79bed0b-4739-5726-9032-685ddd7f28f2")
-	)
-	(text "4. Switch inputs to GND with 10k pull-up + 100nF."
-		(exclude_from_sim no)
-		(at 345.44 241.3 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "dec84af2-eee5-520d-9751-ae3c72ab697e")
-	)
-	(text "   VL53L4CD 0x29 -> 0x30-0x33 (release XSHUT one at a time)."
-		(exclude_from_sim no)
-		(at 345.44 248.92 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "df48d00b-f534-5101-adc7-c77e89f0a5a0")
 	)
 	(no_connect
 		(at 254 245.11)
