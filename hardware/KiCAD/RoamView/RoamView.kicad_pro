@@ -422,7 +422,7 @@
     },
     "net_format_name": "",
     "page_layout_descr_file": "",
-    "plot_directory": "",
+    "plot_directory": "../../docs/",
     "reuse_designators": true,
     "space_save_all_events": true,
     "spice_current_sheet_as_root": false,
@@ -449,11 +449,11 @@
       "Root"
     ],
     [
-      "872bbd72-a1d6-5b8e-9167-cae8a28c8d22",
+      "2c538a7a-ed96-59cc-9d11-56de24d4f807",
       "Power"
     ],
     [
-      "da629441-8216-56f0-aadc-68f2ddf20102",
+      "1c869c16-05ec-5c26-b15d-f0164636b6a7",
       "ESP32 IO"
     ]
   ],
