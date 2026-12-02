@@ -108,7 +108,7 @@ line(S, f"   braking 1 m/s^2 moves {dF_brake:.1f} N onto the front caster -> abo
         f"({math.degrees(math.atan(comp / xf_s)):.1f} deg pitch), {TRAVEL - comp:.1f} mm travel left for bumps\n")
 
 # 5. drawer guides (L 1.5 mm) carrying tray + battery
-m_dr = 0.280 + 0.900 + 0.021
+m_dr = 0.280 + 0.290 + 0.021
 span = 2 * G["RAIL_X"]
 Fg = m_dr * g * BUMP / 2
 Ig, cg = 1300.0, 13.0

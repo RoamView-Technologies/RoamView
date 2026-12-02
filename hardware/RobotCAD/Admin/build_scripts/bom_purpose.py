@@ -51,7 +51,7 @@ PURPOSE = {
     "RV-554": "Springs that push the front caster down onto the floor. They keep the drive wheels in contact over bumps and stay below their load limit at full travel.",
     # reserved
     "RV-532": "Space reserved for the power board that will protect and distribute battery power. The board is still being designed, so the model holds its size and an estimated mass.",
-    "RV-541": "Space reserved for the 4S battery pack that powers the robot. The pack is not chosen yet, so the model uses a placeholder size and a 900 g estimate.",
+    "RV-541": "The 11.1 V, 56 Wh battery pack that powers the whole robot: six 18650 cells with built-in protection against overcharge, overdischarge and shorts. Sized from the power analysis, it runs about two hours of autonomous scanning, and it is a ready-made pack the team only has to fit with an XT60 plug.",
     # hardware (not modelled)
     "HW-01": "Threaded inserts melted into printed parts for the Pi and LiDAR screws. Screws can be removed and refitted many times without wearing out the plastic.",
     "HW-02": "Threaded inserts for the camera wedge, motor driver and charge pads. Screws can be removed and refitted many times without wearing out the plastic.",
@@ -73,4 +73,6 @@ PURPOSE = {
     "HW-16": "Rubber grommets that line the cable holes in the deck. They protect the wires from the sharp metal edges.",
     "HW-17": "Colour LED strip behind the front slot that shows the robot's status. Lets people see at a glance whether it is driving, charging or stopped.",
     "HW-18": "Catch that holds the battery drawer closed. Recommended by the design checks, since nothing else stops the drawer sliding out.",
+    "HW-22": "Plug the team fits to the battery leads so it mates with the drawer connector. The pack comes with bare wires.",
+    "HW-23": "Strap and foam that keep the battery from sliding in the drawer tray, which is much longer than the pack.",
 }

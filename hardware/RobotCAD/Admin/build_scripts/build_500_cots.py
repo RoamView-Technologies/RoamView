@@ -227,14 +227,21 @@ def p532_pcb_env(sw):
     return c.finish()
 
 
-def p541_battery_env(sw):
-    """4S pack envelope with an XT60 at the front (blind-mate end). Size follows the BAT_* globals."""
+def p541_battery(sw):
+    """11.1 V 5200 mAh Li-ion pack, model 23148 (Best Buy web code 14772851, sold by Only Batteries): six LG
+    ICR18650-B4 2600 mAh cells in 3S2P, PCB and polyswitch protection (7 A), PVC wrap, 6 in 16 AWG bare leads.
+    Seller listing: 76 x 64 x 38 mm, 290 g. Modelled with the cell axes along x (L 76). The XT60 is the plug the
+    team crimps onto the leads; it sits at the front (blind-mate end). Size follows the BAT_* globals."""
     from rv_sw import read_globals
     G = read_globals()
-    c = Cots(sw, "RV-541", "Battery4S_Envelope", r"COTS\Electronics",
-             "4S battery pack ENVELOPE with XT60 (pack model TBD)", source="ENVELOPE", color=(0.18, 0.43, 0.33),
-             transparency=0.25, link_globals=True, Mass_g="900",
-             DimSource="globals BAT_L x BAT_W x BAT_H; XT60 15.8x8.2x16; pack APPROX until chosen")
+    c = Cots(sw, "RV-541", "Battery3S2P_5200mAh", r"COTS\Electronics",
+             "Li-ion pack 11.1 V 5200 mAh 56 Wh, 3S2P LG ICR18650-B4, PCB + polyswitch 7 A, 16 AWG leads",
+             color=(0.18, 0.43, 0.33), transparency=0.25, link_globals=True, Mass_g="290",
+             Vendor="Only Batteries (Best Buy 14772851)", VendorPN="23148",
+             Electrical="10.8/11.1 V working, 12.6 V peak, 8.25 V PCB cut-off; 5.2 Ah; 56 Wh; 7 A max discharge "
+                        "(PCB limited); 5.2 A max charge",
+             DimSource="seller listing (bestbuy.ca 14772851): 3 x 2.5 x 1.5 in (76 x 64 x 38 mm), 10.2 oz (290 g); "
+                       "XT60 15.8x8.2x16 added by the team; cell orientation APPROX until the pack is measured")
     c.feature("Pack", "z", 0, [("rectc", (0, 0), G["BAT_L"], G["BAT_W"], {"w": Q("BAT_L"), "h": Q("BAT_W")})],
               G["BAT_H"], +1, depth_expr=Q("BAT_H"))
     L2 = G["BAT_L"] / 2
@@ -311,7 +318,7 @@ def p554_caster_spring(sw):
 
 PARTS = {"501": p501_motor, "502": p502_hub, "503": p503_wheel, "504": p504_caster, "511": p511_oak,
          "512": p512_lidar, "513": p513_tof, "514": p514_yadapter, "521": p521_pi5, "522": p522_esp32,
-         "531": p531_driver, "532": p532_pcb_env, "541": p541_battery_env, "551": p551_estop,
+         "531": p531_driver, "532": p532_pcb_env, "541": p541_battery, "551": p551_estop,
          "552": p552_display, "553": p553_bumper_switch,
          "554": p554_caster_spring}
 

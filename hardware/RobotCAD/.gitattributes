@@ -14,3 +14,4 @@
 *.[pP][dD][fF] filter=lfs diff=lfs merge=lfs -text
 *.[xX][lL][sS][xX] filter=lfs diff=lfs merge=lfs -text
 *.[nN][pP][yY] filter=lfs diff=lfs merge=lfs -text
+*.[mM][pP]4 filter=lfs diff=lfs merge=lfs -text

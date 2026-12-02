@@ -37,12 +37,12 @@ Every part and assembly is named `RV-<number>_<Name>`. The hundreds digit says w
 | RV-100 to RV-190 | assemblies. RV-100 is the whole robot |
 | RV-300s | 3D printed parts (PETG, bumper in TPU) |
 | RV-400s | 2020 frame, sensor tower and sheet metal |
-| RV-500s | purchased parts, plus placeholder envelopes for the power PCB (RV-532) and battery (RV-541) |
+| RV-500s | purchased parts, plus a placeholder envelope for the power PCB (RV-532) |
 | HW-01 to HW-21 | fasteners and small hardware. Listed in the BOM, not modelled |
 
 Each part carries four custom properties: `PartNo`, `Description`, `Source` and `Revision`. `Source` is one of LAYOUT, REFERENCE, COTS, PRINT, SHEET, WELD or ENVELOPE, and the BOM groups parts by it.
 
-## How the files connect
+## Files relationship
 
 **Globals.** `Admin/RV_globals.txt` holds every dimension (wheel size, caster position, deck height, sensor angles and so on). Parts link to it through SOLIDWORKS equations (Tools > Equations). Change a value there, rebuild, and every linked part follows. A global can only refer to globals above it in the file.
 
@@ -54,7 +54,7 @@ Each part carries four custom properties: `PartNo`, `Description`, `Source` and 
 
 **Paths.** Parts store an absolute link to the globals file. If you move the folder, re-link with `update_from_globals.py`. Assemblies and drawings use relative paths, so they survive a move as long as the folder moves as a whole.
 
-## What is in each folder
+## Folders descriptions
 
 ### Layout
 - RV-000 master layout. Planes (`PL_Floor`, `PL_Axle`, `PL_Deck`, `PL_Scan` and others), axes, ROS frames and the side, top and front layout sketches (`SK_Side_Chassis`, `SK_Top_Footprint` and others).
@@ -107,12 +107,14 @@ Simplified models of bought parts, with real mounting interfaces. The `DimSource
 | `Wheels_Casters/` | RV-502 goBILDA hub, RV-503 goBILDA wheel, RV-504 goBILDA caster |
 | `Sensors/` | RV-511 OAK-D Pro W, RV-512 LiDAR STL-19P, RV-513 ToF sensor, RV-514 OAK Y-adapter |
 | `Compute/` | RV-521 Raspberry Pi 5, RV-522 ESP32 board, RV-552 touch display |
-| `Electronics/` | RV-531 motor driver, RV-532 power PCB envelope, RV-541 battery envelope, RV-551 E-stop, RV-553 bumper microswitch |
+| `Electronics/` | RV-531 motor driver, RV-532 power PCB envelope, RV-541 battery (11.1 V 5200 mAh 3S2P pack), RV-551 E-stop, RV-553 bumper microswitch, RV-611 Mill-Max dock pin, RV-612 dock pole PCB envelope |
 | `Hardware/` | RV-554 compression spring, used twice |
 | `vendor/` | vendor STEP files and datasheets the models are based on |
 
 ### Drawings
 One `.SLDDRW` per manufactured part (RV-301 to RV-317, RV-410, RV-420, RV-430 to RV-435) on ISO A3, third-angle projection. `RV-100_RoamView.SLDDRW` is the assembly drawing on A2, with a BOM table and balloons. `PDF/` holds a PDF of each drawing.
+
+`Assembly_Guide/` explains how the robot goes together in 16 steps, one exploded image per step, and how to take it apart for service. The same guide comes as Markdown (`RV-100_Assembly_Guide.md`) and as a PDF. `assembly_guide.py` writes it from the CAD meshes. To change the wording, edit the step text in that script and rerun it. `RV-100_assembly.mp4` animates the same steps, then shows the common service jobs and a full teardown. `assembly_video.py` makes it from the same step list, so the video and the guide stay in step.
 
 The BOM is `RV-100_BOM.csv`, with an `.xlsx` copy. It groups items into purchased, manufactured, reserved and hardware. `RV-100_Electrical_BOM.md` lists the electrical parts with their supply, current and connector data.
 
@@ -122,7 +124,7 @@ The BOM is `RV-100_BOM.csv`, with an `.xlsx` copy. It groups items into purchase
 - `DXF/`: flat patterns of the sheet-metal parts.
 
 ### Simulation
-Not tracked in Git. It holds the validation report, interference and collision results, mass properties, FEA, drivetrain and sensor sight-line results, MATLAB models and presentation renders. `HOW_TO_RUN_SIMULATIONS.md` explains how to re-run them.
+TBD
 
 ## The build scripts
 
@@ -135,7 +137,10 @@ Not tracked in Git. It holds the validation report, interference and collision r
 | Documents | `drawings.py`, `bom.py`, `bom_xlsx.py`, `bom_purpose.py` | drawings, BOM and the Purpose text for each part |
 | Export | `export_all.py`, `export_fov_stl.py`, `export_urdf.py`, `export_views.py` | STEP, STL, DXF, URDF data and review images |
 | Checks | `validate.py`, `hand_calcs.py`, `fea.py`, `fov_check.py`, `verify_bodies.py`, `verify_cots.py` | interference, mass, hand calcs, FEA, sensor sight lines |
-| Media | `bay_video.py`, `drive_video.py`, `presentation_views.py` | videos and presentation images |
+| Media | `bay_video.py`, `drive_video.py`, `presentation_views.py`, `assembly_guide.py`, `assembly_video.py` | videos, presentation images, the assembly guide and its video |
 | Shared code | `rv_sw.py`, `cots.py`, `asm.py` | SolidWorks API helpers, the COTS part builder, assembly helpers |
 
-To rebuild one item, pass its number: `python build_300_printed.py 307` or `python drawings.py RV-307`.
+To rebuild one item, pass its number: 
+```bash
+python build_300_printed.py 307` or `python drawings.py RV-307`
+```

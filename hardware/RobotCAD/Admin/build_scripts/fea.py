@@ -213,7 +213,7 @@ def case_guide():
     """RV-433 drawer guide, 1.5 mm 5052 L. Tray + battery (2 g, half per guide) on the horizontal leg along the
     tray footprint. Supported where the leg rests on the mid cross members (|x| >= 188), bolt holes fixed."""
     m = mesh_step("RV-433_DrawerGuide", 1.2)
-    Fg = (0.280 + 0.900 + 0.021) * 9.81 * BUMP / 2
+    Fg = (0.280 + 0.290 + 0.021) * 9.81 * BUMP / 2
     top = facets_where(m, lambda X, Y, Z: (np.abs(Y - 0.0) < 0.05) & (X > 48) & (X < 63.5) & (Z > -208) & (Z < 125))
     rest = facets_where(m, lambda X, Y, Z: (np.abs(Y + 1.5) < 0.05) & (np.abs(Z) >= 188))
     holes = facets_where(m, lambda X, Y, Z: (np.hypot(X - 56, np.abs(Z) - 198) < 2.3))

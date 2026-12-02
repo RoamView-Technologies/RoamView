@@ -32,7 +32,7 @@ P = {
     "display": rf"{COTS}\Compute\RV-552_TouchDisplay2_7in.SLDPRT",
     "driver": rf"{COTS}\Electronics\RV-531_MotorDriver_DFR0601.SLDPRT",
     "pcb": rf"{COTS}\Electronics\RV-532_PowerPCB_Envelope.SLDPRT",
-    "battery": rf"{COTS}\Electronics\RV-541_Battery4S_Envelope.SLDPRT",
+    "battery": rf"{COTS}\Electronics\RV-541_Battery3S2P_5200mAh.SLDPRT",
     "estop": rf"{COTS}\Electronics\RV-551_EStop_ECS-22RE1RM2Q-020Q.SLDPRT",
     "frame": rf"{WELD}\RV-410_ChassisFrame_2020.SLDPRT",
     "tower": rf"{WELD}\RV-420_SensorTower_2020.SLDPRT",

@@ -345,6 +345,10 @@ def p313_skinside(sw):
     return c.finish()
 
 
+TRAY_WALL = 43.5                                   # RV-432 wall top above the tray underside (build_430)
+DRAWER_TOP = max(G["SM_T"] + G["BAT_H"], TRAY_WALL)  # tallest thing that passes through the rear opening
+
+
 def skin_end(sw, pn, name, desc, opening):
     c = Cots(sw, pn, name, PR, desc, source="PRINT", color=(0.23, 0.28, 0.34), Material="PETG", link_globals=True,
              DimSource="frame width, TOPRING_Z")
@@ -354,9 +358,10 @@ def skin_end(sw, pn, name, desc, opening):
                                                              "h": SKIN_H, "pu": f'{Q("RAIL_Y")} + {Q("PROFILE")} / 2'})],
               G["SKIN_T"], +1, depth_expr=Q("SKIN_T"))
     if opening:
-        # opening clears the battery by 4 mm (sweep check found the pack top hitting a 46 mm opening)
+        # opening clears the taller of the battery and the tray walls by 4 mm (sweep check found the pack top
+        # hitting a 46 mm opening; the 38 mm pack sits lower than the RV-432 walls)
         z0 = G["DRAWER_Z"] - 2 - G["PAN_TOP"]
-        z1 = G["DRAWER_Z"] + G["SM_T"] + G["BAT_H"] + 4 - G["PAN_TOP"]
+        z1 = G["DRAWER_Z"] + DRAWER_TOP + 4 - G["PAN_TOP"]
         c.feature("DrawerOpening", "x", 0, [("rect", (-66, z0), (66, z1))], G["SKIN_T"], +1, cut=True)
     else:
         c.feature("LightSlot", "x", 0, [("rect", (-130, h - 16), (130, h - 10))], G["SKIN_T"], +1, cut=True)
@@ -392,8 +397,8 @@ def p315_skinrear(sw):
 def p316_drawerface(sw):
     """Local origin = tray IF_Face (rear end of the tray floor). Face plate + pull handle, outside the tray."""
     c = Cots(sw, "RV-316", "DrawerFace", PR, "Battery drawer face with pull handle", source="PRINT",
-             color=(0.17, 0.2, 0.24), Material="PETG", DimSource="covers rear opening (battery + 4 mm)")
-    top = G["SM_T"] + G["BAT_H"] + 4
+             color=(0.17, 0.2, 0.24), Material="PETG", DimSource="covers rear opening (battery or tray wall + 4 mm)")
+    top = DRAWER_TOP + 4
     c.feature("Plate", "x", 0, [("rect", (-65, -2), (65, top))], 4, -1)
     c.feature("Handle", "x", -4, [("rect", (-35, top - 22), (35, top - 14))], 10, -1)
     c.frame("IF_Mount")

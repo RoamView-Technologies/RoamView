@@ -83,9 +83,9 @@
 "DOCK_TAG_DIST"= 250
 "DOCK_TAG_SIZE"= 80
 "DOCK_TAG_Z"= 400
-"BAT_L"= 240
-"BAT_W"= 90
-"BAT_H"= 58
+"BAT_L"= 76
+"BAT_W"= 64
+"BAT_H"= 38
 "BAT_Z"= "DRAWER_Z" + "SM_T"
 "BAT_X"= 0
 "PCB_L"= 95

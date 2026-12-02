@@ -39,6 +39,8 @@ HARDWARE = [
     ("HW-16", "Cable grommet d25 / d16 (deck ports)", 3),
     ("HW-17", "Addressable LED strip, ~260 mm (status light slot)", 1),
     ("HW-18", "Drawer latch / magnetic catch (validation recommendation)", 1),
+    ("HW-22", "XT60 male plug soldered to the battery's 6 in 16 AWG leads (pack ships with bare leads)", 1),
+    ("HW-23", "Battery hold-down: hook-and-loop strap + foam blocks (76 mm pack in the 280 mm tray)", 1),
 ]
 
 
