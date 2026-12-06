@@ -1,0 +1,98 @@
+* RoamView RV-532 rev 0.3 -- K1 relay / E-stop / motor stop transient (LTspice netlist)
+*
+* HOW TO RUN: LTspice > File > Open > set file type to "Netlists (*.cir)" > open this file > Run.
+*   Plot: V(vmot), V(vbus), I(Vsense) (K1 coil current), -I(VBAT) (pack current).
+*   Results of the .meas lines: View > SPICE Error Log (one line per step).
+*
+* WHAT IT CHECKS (4 runs: pack 9.0 V and 12.6 V, x hard E-stop vs software stop):
+*   1. K1 pulls in at the lowest pack voltage (coil current must exceed 68 mA = 7 V / 103 ohm).
+*   2. Pack / fuse current during motor start-up (both motors from standstill, full duty).
+*   3. VMOT spike when K1 opens and the driver shuts off (must stay < 20 V: C1/C2 25 V, TVS 15 V).
+*   4. How long K1 takes to drop out after E-stop vs software stop (flyback diode slows release).
+*
+* TIMELINE: 1 ms firmware enables K1 -> 5 ms driver on (full duty, both motors)
+*           -> 300 ms stop (E-stop or K1_EN low) -> 300.5 ms driver disabled by firmware -> 400 ms end
+*
+* ASSUMPTIONS [A]: coil inductance 100 mH, motor inductance 1 mH, 1 uH wiring,
+*   robot 7 kg on 72 mm-radius wheels, 25 W electronics load. Contact arcing/bounce not modelled.
+
+.param mode=0
+.param Vpack=12.6
+.step param Vpack list 9.0 12.6
+.step param mode list 0 1
+* mode 0 = hard E-stop (SW2 opens), mode 1 = software stop (Q1 off via K1_EN)
+
+* ---------- pack and main path ----------
+VBAT bat 0 {Vpack} Rser=0.05
+Lw bat vb1 1u
+* F1 + SW1 + U1 shunt lumped
+Rpath vb1 vbus 0.02
+C2 vbus 0 470u Rser=0.05
+* electronics branch (F3 -> bucks) as ~25 W resistive load
+Rload vbus 0 5.8
+
+* ---------- K1 coil chain: VBUS -> R1 -> SW2a (E-stop NC) -> coil -> Q1 -> GND ----------
+R1 vbus n1 15
+S_estop n1 n2 estop 0 SWE
+Vest estop 0 PULSE(1 0 {if(mode==0,300m,10)} 1u 1u 1 2)
+Vsense n2 n3 0
+Lcoil n3 n4 100m Rser=103
+D2 n4 n2 D1N4007
+S_q1 n4 0 k1en 0 SWQ
+Vk1en k1en 0 PULSE(0 1 1m 1u 1u {if(mode==1,299m,10)} 20)
+
+* ---------- K1 contact (closes > 68 mA, opens < 12 mA), F2, VMOT ----------
+W1 vbus vk Vsense CSWK
+Rf2 vk vk2 0.01
+Lw2 vk2 vmot 0.5u
+C1 vmot 0 470u Rser=0.03
+D1 0 vmot SMBJ15A
+
+* ---------- DFR0601 + motors (driver disabled 0.5 ms after the stop event) ----------
+Vdrv drv 0 PULSE(0 1 5m 1u 1u 295.5m 20)
+XML vmot drv MOTOR
+XMR vmot drv MOTOR
+
+.subckt MOTOR vm en
+* one H-bridge channel driven forward: leg A high-side ON, leg B low-side ON, 4 body diodes
+Sa vm ma en 0 SWD
+Sb mb 0 en 0 SWD
+Dah ma vm DBODY
+Dal 0 ma DBODY
+Dbh mb vm DBODY
+Dbl 0 mb DBODY
+* Pololu #4754: 12 V, 5.5 A stall (R = 2.18 ohm), 150 RPM free run
+Vim ma ma1 0
+Lm ma1 m1 1m
+Rm m1 m2 2.18
+Bemf m2 mb V=0.736*V(w)
+* mechanics at the wheel: node voltage w = wheel speed in rad/s
+Bt 0 w I=0.48*I(Vim)
+Cj w 0 0.0184
+Rb w 0 50
+Bl w 0 I=0.05*tanh(10*V(w))
+.ends
+
+* ---------- models ----------
+.model SWE SW(Ron=0.01 Roff=10Meg Vt=0.5 Vh=0.1)
+.model SWQ SW(Ron=0.05 Roff=10Meg Vt=0.5 Vh=0.1)
+.model SWD SW(Ron=0.01 Roff=10Meg Vt=0.5 Vh=0.1)
+.model CSWK CSW(It=0.04 Ih=0.028 Ron=0.005 Roff=10Meg)
+.model D1N4007 D(Is=7.02767n Rs=0.0341512 N=1.80803 Cjo=10p M=0.3 tt=4.32u Bv=1000 Ibv=5u)
+.model DBODY D(Is=1e-12 N=1.2 Rs=0.01 Cjo=1n)
+.model SMBJ15A D(Is=1e-12 Rs=0.1 N=1 Bv=16.7 Ibv=1m)
+
+* ---------- measurements (pass criteria in brackets) ----------
+.meas TRAN Icoil_on FIND I(Vsense) AT 200m
+* [ > 0.068 A at Vpack = 9.0 ]
+.meas TRAN Ipack_peak MAX -I(VBAT) FROM 4m TO 299m
+* [ start-up inrush; compare with F1 15 A / F2 12 A slow-blow ]
+.meas TRAN Ipack_run FIND -I(VBAT) AT 290m
+.meas TRAN Vmot_max MAX V(vmot) FROM 299m TO 400m
+* [ < 20 V ]
+.meas TRAN Vbus_max MAX V(vbus) FROM 299m TO 400m
+.meas TRAN t_stop WHEN I(Vsense)=0.012 FALL=1
+* [ K1 drop-out time = t_stop - 0.300 s; aim < 20 ms ]
+
+.tran 0 400m 0 2u
+.end

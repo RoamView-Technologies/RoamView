@@ -1,0 +1,18 @@
+# RV-532 Power & I/O carrier, schematic draft rev 0.3
+
+Files (drop into `hardware/KiCAD/RoamView/`, keep the existing `.kicad_pro` / `.kicad_pcb`):
+
+- `RoamView.kicad_sch`: root sheet (same UUID as the blank project), links the two sub-sheets
+- `Power.kicad_sch`: pack, fuses, main-switch jumper, INA260 x3, K1 relay + E-stop, motor rail, 5 V bucks, 3.3 V LDO, dock charging
+- `ESP32_IO.kicad_sch`: ESP32 DevKit, DFR0601 header, encoders, bumpers, E-stop sense, IR, dock Hall, LED strip, Pi UART, I2C sensors
+- `RV-532_netlist_check.txt`: every net and the pins on it (used to verify the files)
+
+Notes
+
+- Written in KiCad 8 format. KiCad 9/10 opens it; save once to upgrade.
+- Symbols are embedded (`RoamView:*`). To get a project library: File > Export > Symbols to New Library.
+- Connectivity is by net labels on short stubs; net names are the source of truth. Tidy into wires freely.
+- Off-board parts are connectors: battery (J1), dock pads (J2), Pi power (J3), OAK power (J4), LiDAR (J5),
+  DFR0601 power (J6) and control (J8), E-stop contacts (J25, J13), main switch (J24).
+- Footprints set for standard parts; module footprints (INA260, bucks, ideal diode, ESP32 DevKit, K1, XT60, ATO holders) are TBD.
+- Check before PCB: ESP32 DevKit pin numbering vs our board, CB1aF pin numbers, run ERC.

@@ -1,0 +1,120 @@
+* RoamView RV-532 -- 7 A battery pack check: motor start, wheel jam, bumper hit, stops (LTspice netlist)
+*
+* HOW TO RUN: LTspice > File > Open > file type "All Files" > open this file > Run.
+*   Plot: -I(VBAT) (pack current), V(vbus), V(vmot), I(Vsense) (K1 coil), V(w1)*0.0625 (speed, m/s).
+*   Results of the .meas lines: View > SPICE Error Log.
+*
+* WHAT CHANGED VS. THE FIRST SIMULATION
+*   Pack: 3S2P 5.2 Ah pack with a 7 A protection board, 0.15 ohm internal resistance [assumed].
+*   Electronics: constant-power 27 W load (teleop worst case), so it draws more current at low voltage.
+*   Motors: driven the way the firmware will drive them, averaged over the 20 kHz PWM:
+*     - speed ramp at 1 m/s^2 up to 0.5 m/s (no instant full-duty start)
+*     - current cap per motor = min(1.75 A, (6.0 A - electronics current)/2), computed from encoder speed
+*       and bus voltage in a 1 kHz firmware loop (modelled as a 1 ms lag on measured speed)
+*     - bumper interrupt sets PWM to 0 immediately and opens K1
+*     - stall detection: wheel not turning while at the current cap for 0.5 s -> PWM 0, K1 opens
+*   Robot: 10 kg, 62.5 mm wheels (heavier than before = worse case).
+*
+* RUNS (12): pack open-circuit 12.6 V (full), 10.8 V (nominal), 9.6 V (return-to-dock threshold)
+*   x mode 0 = drive, software stop at 2.5 s
+*     mode 1 = both wheels jam at 1.5 s, NO bumper contact (worst case), stall detection at 2.0 s
+*     mode 2 = drive, hard E-stop at 2.5 s
+*     mode 3 = bumper hit at 1.5 s (wheels jam at the same moment)
+*
+* PASS CRITERIA: pack current never above 7 A (t_over7 = 0), K1 coil > 68 mA, VMOT < 20 V, K1 release < 20 ms.
+
+.param mode=0
+.param Vpack=12.6
+.step param Vpack list 12.6 10.8 9.6
+.step param mode list 0 1 2 3
+
+.param tjam   = if(mode==1, 1.5, if(mode==3, 1.5, 100))
+.param ten    = if(mode==0, 2.5, if(mode==1, 2.0, if(mode==2, 2.5005, 1.5)))
+.param tk1    = if(mode==0, 2.5, if(mode==1, 2.0, if(mode==3, 1.5005, 100)))
+.param testop = if(mode==2, 2.5, 100)
+
+* ---------- pack and main path ----------
+VBAT bat 0 {Vpack} Rser=0.15
+Lw bat vb1 1u
+* F1 + J24 + U1 shunt lumped
+Rpath vb1 vbus 0.02
+C2 vbus 0 470u Rser=0.05
+* electronics branch (F3 -> both bucks), constant power
+Bel vbus 0 I=27/max(V(vbus),6)
+
+* ---------- K1 coil chain: VBUS -> R1 -> E-stop NC -> coil -> Q1 -> GND (unchanged) ----------
+R1 vbus n1 15
+S_estop n1 n2 estop 0 SWE
+Vest estop 0 PWL(0 1 {testop} 1 {testop+1u} 0)
+Vsense n2 n3 0
+Lcoil n3 n4 100m Rser=103
+D2 n4 n2 D1N4007
+S_q1 n4 0 k1en 0 SWQ
+Vk1en k1en 0 PWL(0 0 1m 0 {1m+1u} 1 {tk1} 1 {tk1+1u} 0)
+
+* ---------- K1 contact, F2, VMOT ----------
+W1 vbus vk Vsense CSWK
+Rf2 vk vk2 0.01
+Lw2 vk2 vmot 0.5u
+C1 vmot 0 470u Rser=0.03
+D1 0 vmot SMBJ15A
+
+* ---------- firmware signals ----------
+* drive enable (PWM allowed)
+Ven en 0 PWL(0 0 5m 0 {5m+1u} 1 {ten} 1 {ten+1u} 0)
+* speed reference for the wheel (rad/s): ramp 0 -> 8 rad/s (0.5 m/s) in 0.5 s
+Vwr wr 0 PWL(0 0 5m 0 505m 8)
+* wheel jam
+Vjam jam 0 PWL(0 0 {tjam} 0 {tjam+1u} 1)
+
+XML vmot vbus en wr jam w1 MOTOR
+XMR vmot vbus en wr jam w2 MOTOR
+
+.subckt MOTOR vmot vbus en wr jam w
+* averaged H-bridge output: min(speed ramp, current cap, available VMOT)
+Bm ma 0 V=V(en)*max(0, min(min(0.736*V(wr)+2.18*0.5, 0.736*V(wf)+2.18*min(1.75, max((6-27/max(V(vbus),6))/2, 0.3))), V(vmot)))
+* current the driver takes from VMOT (power balance)
+Bdraw vmot 0 I=I(Vim)*V(ma)/max(V(vmot),1)
+* Pololu #4754 70:1, 12 V: R = 2.18 ohm, back-EMF 0.736 V per rad/s at the wheel
+Vim ma ma1 0
+Lm ma1 m1 1m
+Rm m1 m2 2.18
+Bemf m2 0 V=0.736*V(w)
+* mechanics at the wheel: node voltage w = wheel speed (rad/s); 10 kg robot, 62.5 mm wheel
+Bt 0 w I=0.48*I(Vim)
+Cj w 0 0.0195
+Rb w 0 50
+Bl w 0 I=0.05*tanh(10*V(w))
+Sj w 0 jam 0 SWJ
+* firmware speed measurement used by the current cap (1 kHz loop ~ 1 ms lag)
+Rf w wf 1k
+Cf wf 0 1u
+.ends
+
+* ---------- models ----------
+.model SWE SW(Ron=0.01 Roff=10Meg Vt=0.5 Vh=0.1)
+.model SWQ SW(Ron=0.05 Roff=10Meg Vt=0.5 Vh=0.1)
+.model SWJ SW(Ron=0.001 Roff=100Meg Vt=0.5 Vh=0.1)
+.model CSWK CSW(It=0.04 Ih=0.028 Ron=0.005 Roff=10Meg)
+.model D1N4007 D(Is=7.02767n Rs=0.0341512 N=1.80803 Cjo=10p M=0.3 tt=4.32u Bv=1000 Ibv=5u)
+.model SMBJ15A D(Is=1e-12 Rs=0.1 N=1 Bv=16.7 Ibv=1m)
+
+* ---------- measurements ----------
+.meas TRAN Icoil_on FIND I(Vsense) AT 1.0
+* [ > 0.068 A ]
+.meas TRAN Ipack_drive MAX -I(VBAT) FROM 10m TO 1.49
+* [ < 7 A while accelerating ]
+.meas TRAN Ipack_event MAX -I(VBAT) FROM 1.49 TO 3
+* [ < 7 A during jam / bumper / stop ]
+.meas TRAN t_over7 INTEG (-I(VBAT)>7) FROM 10m TO 3
+* [ = 0 s : seconds the pack spends above 7 A ]
+.meas TRAN speed_1s FIND V(w1)*0.0625 AT 1.0
+* [ about 0.5 m/s ]
+.meas TRAN Vbus_min MIN V(vbus) FROM 10m TO 3
+.meas TRAN Vmot_max MAX V(vmot) FROM 10m TO 3
+* [ < 20 V ]
+.meas TRAN t_k1off WHEN I(Vsense)=0.012 FALL=1
+* [ K1 release: t_k1off minus the stop time (2.5 s, 2.0 s or 1.5 s) < 20 ms ]
+
+.tran 0 3 0 20u
+.end
