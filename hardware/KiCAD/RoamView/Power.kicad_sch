@@ -3816,7 +3816,7 @@
 	)
 	(global_label "LIDAR_TX"
 		(shape passive)
-		(at 379.73 99.06 180)
+		(at 382.27 101.6 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3826,7 +3826,7 @@
 		)
 		(uuid "0478347b-6088-5c49-9477-8fb81c43f8ce")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 379.73 99.06 0)
+			(at 382.27 101.6 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4469,7 +4469,7 @@
 	)
 	(symbol
 		(lib_id "RoamView:GND")
-		(at 382.27 101.6 270)
+		(at 379.73 99.06 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -4477,7 +4477,7 @@
 		(dnp no)
 		(uuid "0cf728ba-3215-51bd-a36c-1c8abadda7f2")
 		(property "Reference" "#PWR0217"
-			(at 382.27 101.6 0)
+			(at 379.73 99.06 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4486,7 +4486,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 378.97 101.6 0)
+			(at 376.43 99.06 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4494,7 +4494,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 382.27 101.6 0)
+			(at 379.73 99.06 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4503,7 +4503,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 382.27 101.6 0)
+			(at 379.73 99.06 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4512,7 +4512,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 382.27 101.6 0)
+			(at 379.73 99.06 0)
 			(effects
 				(font
 					(size 1.27 1.27)
