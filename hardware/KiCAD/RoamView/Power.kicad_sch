@@ -6681,7 +6681,7 @@
 				)
 			)
 		)
-		(property "Value" "15R 1W"
+		(property "Value" "0R"
 			(at 158.75 102.616 0)
 			(effects
 				(font
