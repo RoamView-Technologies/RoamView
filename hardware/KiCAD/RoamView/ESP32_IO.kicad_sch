@@ -7,7 +7,7 @@
 	(title_block
 		(title "RV-532 ESP32 control, sensors, I2C")
 		(date "2026-11-30")
-		(rev "0.4")
+		(rev "1.0")
 		(company "RoamView - ENGR 490 Team 3")
 		(comment 1 "Pin map: RoamView Power Budget & ESP32 Pin Map sheet")
 	)

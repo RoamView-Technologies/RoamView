@@ -1,4 +1,4 @@
-# RV-532 Power & I/O carrier, schematic draft rev 0.3
+# RV-532 Power & I/O carrier, schematic rev 1.0
 
 Files (drop into `hardware/KiCAD/RoamView/`, keep the existing `.kicad_pro` / `.kicad_pcb`):
 
@@ -17,3 +17,4 @@ Notes
 - Footprints set for standard parts; module footprints (INA260, bucks, ideal diode, ESP32 DevKit, K1, XT60, ATO holders) are TBD.
 - Check before PCB: ESP32 DevKit pin numbering vs our board, CB1aF pin numbers, run ERC.
 - ESP32 module (U8): ESP32-WROOM-32E-N4 on a DevKitC V4, no PSRAM. Confirmed on hardware with esptool: ESP32-D0WD-V3 rev v3.1, 4 MB flash, 3.3 V flash voltage. IO16/IO17 (ESP_RX/ESP_TX) are only usable on non-PSRAM variants, so do not substitute a WROVER or R2 part.
+- Motor protection (F2, 5 A): the fuse does not protect a single stalled 37D motor (stall about 4.8 A at 11.1 V, datasheet 5.2 A at 12 V). Firmware must open K1 when the motor-rail INA260 (U2, 0x41) reads above about 2.6 A for about 1 s (25% of stall per motor, Pololu recommendation).

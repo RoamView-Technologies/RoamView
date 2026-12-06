@@ -7,7 +7,7 @@
 	(title_block
 		(title "RV-532 Power path, E-stop, regulators, charging")
 		(date "2026-11-30")
-		(rev "0.4")
+		(rev "1.0")
 		(company "RoamView - ENGR 490 Team 3")
 		(comment 1 "Off-board parts (Pi 5, OAK-D, LiDAR, DFR0601, motors, battery, E-stop) connect through J-connectors")
 	)
