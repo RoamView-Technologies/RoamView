@@ -9,12 +9,12 @@
 		(date "2026-11-30")
 		(rev "1.0")
 		(company "RoamView - ENGR 490 Team 3")
-		(comment 1 "Off-board parts (Pi 5, OAK-D, LiDAR, DFR0601, motors, battery, E-stop) connect through J-connectors")
+		(comment 1 "Off-board parts connect through J-connectors")
 	)
 	(lib_symbols
 		(symbol "RoamView:AP2112K-3.3"
 			(pin_names
-				(offset 0)
+				(offset 1.016)
 			)
 			(exclude_from_sim no)
 			(in_bom yes)
@@ -171,7 +171,7 @@
 		)
 		(symbol "RoamView:Buck_D36V50F5"
 			(pin_names
-				(offset 0)
+				(offset 1.016)
 			)
 			(exclude_from_sim no)
 			(in_bom yes)
@@ -3286,16 +3286,6 @@
 	)
 	(wire
 		(pts
-			(xy 384.81 101.6) (xy 382.27 101.6)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "87f5ce3c-3617-5ae8-87b7-47711941ac3f")
-	)
-	(wire
-		(pts
 			(xy 372.11 59.69) (xy 384.81 59.69)
 		)
 		(stroke
@@ -3816,7 +3806,7 @@
 	)
 	(global_label "LIDAR_TX"
 		(shape passive)
-		(at 382.27 101.6 180)
+		(at 370.84 101.6 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3826,7 +3816,7 @@
 		)
 		(uuid "0478347b-6088-5c49-9477-8fb81c43f8ce")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 382.27 101.6 0)
+			(at 370.84 101.6 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4137,6 +4127,7 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "5A ATO"
@@ -4145,6 +4136,7 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Fuse:Fuseholder_Blade_ATO_Littelfuse_Pudenz_2_Pin"
@@ -4934,7 +4926,7 @@
 		(dnp no)
 		(uuid "219a9af9-ad53-541c-9076-fa5f6c0a0f88")
 		(property "Reference" "Q1"
-			(at 192.024 123.19 0)
+			(at 194.564 123.19 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4942,7 +4934,7 @@
 			)
 		)
 		(property "Value" "AO3400A"
-			(at 192.024 125.73 0)
+			(at 194.564 125.73 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5077,7 +5069,7 @@
 			)
 		)
 		(property "Value" "CB1aF-P-12V"
-			(at 195.58 109.474 0)
+			(at 195.58 112.014 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5402,19 +5394,21 @@
 		(dnp no)
 		(uuid "4cdc5e20-1292-5eaf-9345-4daa489f958c")
 		(property "Reference" "C2"
-			(at 137.16 62.23 0)
+			(at 137.668 62.23 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "470uF 25V"
-			(at 137.16 64.77 0)
+			(at 137.668 64.77 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm"
@@ -5675,11 +5669,12 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 38.1 66.73 0)
+			(at 36.83 69.27 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" ""
@@ -5796,19 +5791,21 @@
 		(dnp no)
 		(uuid "7b15ebd2-3ab7-5592-bb92-0da06dc0fd18")
 		(property "Reference" "C6"
-			(at 322.58 118.11 0)
+			(at 323.088 118.11 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "1uF"
-			(at 322.58 120.65 0)
+			(at 323.088 120.65 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
@@ -5928,19 +5925,21 @@
 		(dnp no)
 		(uuid "87a7362b-65ca-568c-8dc9-2171a7207b45")
 		(property "Reference" "C3"
-			(at 364.49 62.23 0)
+			(at 364.998 62.23 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "220uF 10V"
-			(at 364.49 64.77 0)
+			(at 364.998 64.77 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
@@ -6060,19 +6059,21 @@
 		(dnp no)
 		(uuid "8fd0c2aa-c084-5820-a6d3-b2264c182653")
 		(property "Reference" "C4"
-			(at 358.14 118.11 0)
+			(at 358.648 118.11 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "1uF"
-			(at 358.14 120.65 0)
+			(at 358.648 120.65 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
@@ -6334,6 +6335,7 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "SMBJ15A"
@@ -6342,6 +6344,7 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Diode_SMD:D_SMB"
@@ -6741,19 +6744,21 @@
 		(dnp no)
 		(uuid "c156afcc-1413-5762-a4e9-7e5713ed1c1f")
 		(property "Reference" "C1"
-			(at 257.81 120.65 0)
+			(at 252.222 120.65 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "470uF 25V"
-			(at 257.81 123.19 0)
+			(at 252.222 123.19 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm"
@@ -6813,6 +6818,7 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "100k"
@@ -6821,6 +6827,7 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
@@ -7143,19 +7150,21 @@
 		(dnp no)
 		(uuid "d794d35f-741f-59cf-9ab8-3464f27e915f")
 		(property "Reference" "C5"
-			(at 367.03 87.63 0)
+			(at 367.538 87.63 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "220uF 10V"
-			(at 367.03 90.17 0)
+			(at 361.442 91.44 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
@@ -7832,5 +7841,15 @@
 				)
 			)
 		)
+	)
+	(wire
+		(pts
+			(xy 384.81 101.6) (xy 370.84 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "33430888-dca2-419f-a318-305b86d8e237")
 	)
 )
