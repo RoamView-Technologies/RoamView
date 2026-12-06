@@ -10872,7 +10872,7 @@
 				)
 			)
 		)
-		(property "Value" "ESP32-WROOM-32E DevKit"
+		(property "Value" "ESP32-WROOM-32E-N4 DevKitC V4 (no PSRAM)"
 			(at 212.09 146.05 0)
 			(effects
 				(font

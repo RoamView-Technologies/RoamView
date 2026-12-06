@@ -16,3 +16,4 @@ Notes
   DFR0601 power (J6) and control (J8), E-stop contacts (J25, J13), main switch (J24).
 - Footprints set for standard parts; module footprints (INA260, bucks, ideal diode, ESP32 DevKit, K1, XT60, ATO holders) are TBD.
 - Check before PCB: ESP32 DevKit pin numbering vs our board, CB1aF pin numbers, run ERC.
+- ESP32 module (U8): ESP32-WROOM-32E-N4 on a DevKitC V4, no PSRAM. Confirmed on hardware with esptool: ESP32-D0WD-V3 rev v3.1, 4 MB flash, 3.3 V flash voltage. IO16/IO17 (ESP_RX/ESP_TX) are only usable on non-PSRAM variants, so do not substitute a WROVER or R2 part.
