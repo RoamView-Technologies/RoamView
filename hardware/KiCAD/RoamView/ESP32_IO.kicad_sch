@@ -10880,7 +10880,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "RoamView:ESP32_DevKitC_V4_2x19"
 			(at 212.09 119.38 0)
 			(effects
 				(font
