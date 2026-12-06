@@ -5084,7 +5084,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "RoamView:Relay_Panasonic_CB1aF-P"
 			(at 195.58 105.41 0)
 			(effects
 				(font
