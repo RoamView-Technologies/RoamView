@@ -4139,7 +4139,7 @@
 				)
 			)
 		)
-		(property "Value" "12A ATO"
+		(property "Value" "5A ATO"
 			(at 202.692 81.28 0)
 			(effects
 				(font
@@ -6949,7 +6949,7 @@
 				)
 			)
 		)
-		(property "Value" "15A ATO"
+		(property "Value" "7.5A ATO"
 			(at 58.42 61.976 0)
 			(effects
 				(font
