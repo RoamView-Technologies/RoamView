@@ -152,7 +152,7 @@ def part_drawing(sw, path):
     if not dwg.Create3rdAngleViews2(path):
         raise RuntimeError("Create3rdAngleViews2 failed")
     dwg.CreateDrawViewFromModelView3(path, "*Isometric", 0.34, 0.215, 0)
-    sheet_metal = rel.startswith(os.path.join("SheetMetal_Weldments", "SheetMetal"))
+    sheet_metal = rel.startswith(os.path.join("SheetMetal_Weldments", "SheetMetal")) or         os.path.basename(path).split("_")[0] in ("RV-601", "RV-604")
     if sheet_metal:
         fp = dwg.CreateFlatPatternViewFromModelView3(path, "", 0.34, 0.085, 0, False, False)
         if fp is None:
@@ -236,7 +236,9 @@ def main():
     sw = app()
     want = sys.argv[1:]
     made = sorted(glob.glob(os.path.join(ROOT, "3DPrinted", "RV-*.SLDPRT"))
-                  + glob.glob(os.path.join(ROOT, "SheetMetal_Weldments", "*", "RV-*.SLDPRT")))
+                  + glob.glob(os.path.join(ROOT, "SheetMetal_Weldments", "*", "RV-*.SLDPRT"))
+                  + [p for p in glob.glob(os.path.join(ROOT, "Dock", "RV-*.SLDPRT"))
+                     if os.path.basename(p).split("_")[0] != "RV-606"])     # the tag is a print, not a drawing
     for path in made:
         if want and not any(os.path.basename(path).startswith(w) for w in want):
             continue

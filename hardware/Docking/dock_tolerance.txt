@@ -1,0 +1,26 @@
+RoamView docking tolerance check (dock frame = robot base_footprint when docked, mm)
+pads: face x 227, + over - at z 85 +- 19, 66 x 34 (flat +-31); pins Mill-Max 0845 on the centreline at pole +-6, free 9.757, stroke 1.53; carrier travel 20, free face 231.757; housing face 239; spring k 0.069 N/mm, free 31.75
+spring: Lee Spring LP 018E 06 S316: preload at the front stop 0.38 N, end of travel 1.76 N (max load 1.84 N), length there 6.2 mm (solid 5.16)
+
+1. pins on pads: worst lateral margin (contact point to the start of the bend) 1.1 mm at dy -10, yaw -5 (pin 29.9 mm off centre); vertical margin (ball edge to pad edge, +-3 height error) 6.0 mm; gap between the poles 4 mm  PASS
+
+2. fore-aft window (robot advance dx from nominal): seated = contact force >= 0.3 N per pin; window ends when the bumper touches the housing (the bump switches trip about 2 mm later); rigid stop = bumper pushed in 2 mm, where the pads (PAD_RECESS behind the bumper face) meet the housing face and the bumper switch trips
+      dy   yaw  seated dx  touch dx  window     carrier at rigid stop        pin s
+     -10    -5       -3.4       4.7     8.1               12.8 / 20    0.65 / 1.53
+     -10     0       -1.6      10.0    11.6               16.2 / 20    0.83 / 1.53
+     -10     5       -1.6       6.5     8.1               12.8 / 20    0.65 / 1.53
+       0    -5       -2.5       5.6     8.1               12.8 / 20    0.65 / 1.53
+       0     0       -1.6      10.0    11.6               16.2 / 20    0.83 / 1.53
+       0     5       -2.5       5.6     8.1               12.8 / 20    0.65 / 1.53
+      10    -5       -1.6       6.5     8.1               12.8 / 20    0.65 / 1.53
+      10     0       -1.6      10.0    11.6               16.2 / 20    0.83 / 1.53
+      10     5       -3.4       4.7     8.1               12.8 / 20    0.65 / 1.53
+   nominal docked: carrier 4.8 into travel, pins at 0.22 mm, pole force 0.71 N (0.36 N per pin)
+
+3. magnet to dock sensor (axial gap, 30x10x5 bar magnet flush in RV-306, sensor behind 1.5 mm of PETG): nominal 14.5 mm, at the earliest seated point 17.9 mm, at the bumper stop 4.5 mm and 2.5 mm at the rigid stop; lateral offset up to 30 mm (strict worst case).
+   The sensor must switch on below the seated gap and off above it (hysteresis); the pins stay on the pads for the whole window, so power is off before they leave when the robot backs out.
+
+4. front cliff rays: die at x 218, y +-105, z 72, 50 deg; floor hit at x 304
+   rays end on: base plate, upright; highest surface 13.0 mm above the floor (a step up, never a drop)  PASS
+
+RESULT: PASS

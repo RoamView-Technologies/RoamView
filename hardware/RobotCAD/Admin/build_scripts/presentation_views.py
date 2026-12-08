@@ -12,7 +12,7 @@ Writes:
     RV-100_RoamView.glb                             3D model for PowerPoint (Insert > 3D Models), Y up, front toward +Z
 
 Geometry is the per-component STLs from export_fov_stl.py, so it matches the SolidWorks assembly.
-Needs numpy, trimesh, pyvista, pillow and imageio-ffmpeg (the %LOCALAPPDATA%\\rvcv venv has them).
+Run it with the Admin\\.venv Python (requirements.txt), or through rebuild.py.
 """
 import argparse
 import glob
@@ -30,6 +30,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from export_urdf import ROOT, STL_DIR, SW_TO_ROS, parse_name  # noqa: E402
 from bay_video import COLOUR, hex_rgb, translate, cam_at  # noqa: E402
+from rvbuild.video import movie_kwargs  # noqa: E402
 
 OUT = os.path.join(ROOT, "Simulation", "Presentation")
 METAL = {"RV-410", "RV-420", "RV-430", "RV-431", "RV-432", "RV-433", "RV-434", "RV-435", "RV-502"}
@@ -72,7 +73,7 @@ def explode(p):
         return (0.05, 0, -0.10)
     if mod == "RV-125":
         return (-0.05, 0, -0.10)
-    if mod in ("RV-150", "RV-160") or pn == "RV-532":
+    if mod in ("RV-150", "RV-155", "RV-160") or pn == "RV-532":
         return (0, 0, 0.12)
     if mod == "RV-180":
         return (0.12 * sx, 0.04 * sy, 0)
@@ -149,7 +150,7 @@ CALLOUTS_FRONT = [   # (part number, which instance: +1/-1 on y or None, title, 
     ("RV-503", 1, "Drive module", "70:1 gearmotor inside a 144 mm wheel, RV-110"),
     ("RV-305", None, "Bumper", "TPU, presses two bump switches, RV-305"),
     ("RV-513", 1, "Cliff sensor", "ToF, one at each corner, RV-513"),
-    ("RV-306", None, "Charge pads", "Brass, meet the dock contacts, RV-435"),
+    ("RV-306", None, "Charge pads", "Brass, + over -, through the bumper, RV-435"),
 ]
 CALLOUTS_REAR = [
     ("RV-552", None, "7 in touchscreen", "Tilted up toward the user, RV-552"),
@@ -340,7 +341,7 @@ def turntable(parts, path, seconds=12, fps=30, size=(1920, 1080)):
     add_parts(pl, parts)
     pl.add_mesh(pv.Disc(center=(0, 0, -0.0005), inner=0, outer=0.42, c_res=120), color="#eceff3", ambient=0.4)
     pl.enable_anti_aliasing("ssaa")
-    pl.open_movie(path, framerate=fps, quality=9, macro_block_size=8)
+    pl.open_movie(path, framerate=fps, macro_block_size=8, **movie_kwargs())
     n = seconds * fps
     for k in range(n):
         pos, foc = cam_at((0.0, 0.0, 0.24), 2.1, 18, 35 + 360 * k / n)
