@@ -10,7 +10,6 @@ All API lengths are metres; the documents are MMGS.
 """
 import math
 import os
-import re
 import pythoncom
 import win32com.client as w32
 from win32com.client import gencache
@@ -44,36 +43,19 @@ def cast(obj, iface):
     return getattr(SW, iface)(getattr(obj, "_oleobj_", obj))
 
 
+_SESSION = None          # set by rebuild.py workers: a private, hidden SolidWorks session
+
+
 def app():
+    if _SESSION is not None:
+        return _SESSION
     sw = cast(w32.Dispatch("SldWorks.Application"), "ISldWorks")
     sw.Visible = True
     sw.SetUserPreferenceToggle(K.swInputDimValOnCreate, False)
     return sw
 
 
-def read_globals(path=GLOBALS):
-    """Evaluate RV_globals.txt in Python too, so scripts can place geometry near its final spot.
-    Order-independent, like SolidWorks' automatic solve order."""
-    pending = {}
-    for line in open(path, encoding="utf-8"):
-        if "=" in line:
-            name, expr = line.split("=", 1)
-            pending[name.strip().strip('"')] = expr.strip()
-    vals = {}
-    while pending:
-        progress = False
-        for name, expr in list(pending.items()):
-            refs = re.findall(r'"([^"]+)"', expr)
-            if all(r in vals for r in refs):
-                e = expr
-                for r in sorted(refs, key=len, reverse=True):
-                    e = e.replace(f'"{r}"', repr(vals[r]))
-                vals[name] = float(eval(e, {"__builtins__": {}, "abs": abs}))
-                del pending[name]
-                progress = True
-        if not progress:
-            raise ValueError(f"unresolvable globals: {pending}")
-    return vals
+from globals_file import read_globals  # noqa: E402,F401 - one parser for every script
 
 
 class Part:

@@ -73,6 +73,8 @@ def p432_tray(sw):
     c.frame("IF_Mount")
     c.frame("IF_Battery", (G["BAT_X"], 0, T))
     c.frame("IF_Face", (x0, 0, 0))
+    c.feature("CapHoles", "z", 0, [("circle", (x1 - 20, sy * 9), 3.4) for sy in (1, -1)], T, +1, cut=True)
+    c.frame("IF_End", (x1, 0, T))                  # XT60 tray cap (RV-320)
     return c.finish()
 
 
@@ -115,11 +117,20 @@ def p434_bracket(sw):
 
 
 def p435_pad(sw):
-    c = Cots(sw, "RV-435", "ChargePad", SM, "Charging contact pad, 1mm brass", source="SHEET",
-             color=(0.85, 0.65, 0.25), Material="C260 brass 1.0mm", DimSource="20 x 26 to suit dock contacts")
-    c.sheet("Pad", "z", 0, [("rectc", (0, 0), 20, 26)], 1.0, 1.0, want=("z", 0, 1.0))
-    c.feature("Screw", "z", 0, [("circle", (0, 0), 3.4)], 1.0, +1, cut=True)
+    """Local origin = back face centre of the contact face, x out of it (front-facing pad on RV-306, used x2: + and -).
+    U section: the face spans the bracket's full width and two side flanges wrap back around the bracket, one M3
+    low-head screw in each, so nothing stands proud of the face the dock pins run on. Wire soldered to the back."""
+    T, W, H = G["PAD_T"], G["PAD_W"], G["PAD_H"]
+    w_in, fl = W / 2 - T, 10.0                                   # inner half width (bracket side), flange length
+    c = Cots(sw, "RV-435", "ChargePad", SM, "Front charging contact pad, 1mm brass U (used x2)", source="SHEET",
+             color=(0.85, 0.65, 0.25), Material="C260 brass 1.0mm",
+             DimSource="PAD_W x PAD_H face; dock pins on the centreline cover the lateral docking error edge to edge")
+    c.sheet("Pad", "z", -H / 2, [("path", [(-fl, w_in), (0, w_in), (0, -w_in), (-fl, -w_in)])], T, T / 2,
+            depth=H, sign=+1, want=("x", -fl, T))
+    for nm, sy in (("ScrewL", 1), ("ScrewR", -1)):
+        c.feature(nm, "y", sy * w_in, [("circle", (-5.0, 0), 3.4)], T, sy, cut=True)
     c.frame("IF_Mount")
+    c.frame("IF_Face", (T, 0, 0))
     return c.finish()
 
 

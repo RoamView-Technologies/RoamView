@@ -1,0 +1,479 @@
+\documentclass[11pt,letterpaper]{article}
+
+% ------------------------------------------------------------------ packages
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent]{hyperref}
+
+\definecolor{accent}{RGB}{31,94,168}
+\definecolor{good}{RGB}{30,130,76}
+\definecolor{warn}{RGB}{196,120,0}
+\definecolor{bad}{RGB}{190,40,40}
+\definecolor{quiet}{RGB}{110,110,110}
+
+\sisetup{per-mode=symbol,group-minimum-digits=4}
+\setlist{itemsep=2pt,topsep=4pt}
+\captionsetup{font=small,labelfont=bf}
+\titleformat{\section}{\large\bfseries\color{accent}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.8em}{}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\newcommand{\pass}{\textcolor{good}{\textbf{Pass}}}
+\newcommand{\marg}{\textcolor{warn}{\textbf{Marginal}}}
+\newcommand{\fail}{\textcolor{bad}{\textbf{Fail}}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\color{quiet}RoamView --- ENGR 490 Capstone}
+\rhead{\small\color{quiet}Dynamics of the current design}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ------------------------------------------------------------------ title
+\title{\textbf{RoamView Dynamics}\\[2pt]\large Physics of the current design (RV-100, 8.67\,kg)}
+\author{Bertin Mihigo Sano}
+\date{November 12, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+\begin{abstract}
+\noindent
+The 8.67\,kg RoamView drives every normal case at no more than 60\,\% of the Pololu 4754 gearmotor's continuous torque. It cannot tip on a flat floor: the drive wheels slip first.
+The two real limits are the front caster at a 15\,mm threshold, where the current CAD spring is too stiff, and top speed falling as the battery empties under a fixed PWM cap.
+First-principles results agree with the Simscape Multibody run of November~6 to within about 10\,\%.
+\end{abstract}
+
+% ==================================================================
+\section{Summary}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}P{4.3cm}LP{3.1cm}l@{}}
+\toprule
+Check & Result & Limit / target & Verdict \\
+\midrule
+Worst drive torque (5\textdegree{} ramp + \SI{0.5}{m/s^2}) & \SI{0.58}{N.m} per motor, \SI{1.4}{A} & \SI{0.98}{N.m} continuous & \pass{} (60\,\%) \\
+Max acceleration & \SI{2.1}{m/s^2} (torque), \SI{4.5}{m/s^2} (traction) & \SI{0.5}{m/s^2} planned & \pass \\
+Max grade & 15.6\textdegree{} (torque), 24.6\textdegree{} (traction) & 5\textdegree{} ramps & \pass \\
+Top speed, 71\,\% PWM cap & 1.12 / 0.99 / 0.85\,m/s (full / nominal / empty) & \SI{0.5}{m/s} cruise & \pass, drops 25\,\% \\
+Tip-over acceleration & \SI{7.6}{m/s^2} fore--aft, \SI{12.1}{m/s^2} sideways & Traction $\approx$ \SI{4.5}{m/s^2} & \pass{} (slides first) \\
+Rear caster lift, braking & above \SI{1.1}{m/s^2} & \SI{1.0}{m/s^2} stop & \marg \\
+Yaw rate at \SI{0.5}{m/s} & 3.4\,rad/s full, 1.9\,rad/s empty & --- & Speed-limited \\
+15\,mm threshold, drive wheel & 1.28--1.85\,N\,m & \SI{2.45}{N.m} short burst & \pass \\
+15\,mm threshold, front caster & Stuck with a stiff spring & 0.5\,N/mm, 6\,N preload & \fail{} (current spring) \\
+Cliff stop & Beam lands 189\,mm ahead of caster & Stop from \SI{0.57}{m/s} at \SI{1}{m/s^2} & \pass{} at 0.5\,m/s \\
+\bottomrule
+\end{tabularx}
+\caption{Results for the current RobotCAD design.}
+\end{table}
+
+% ==================================================================
+\section{Model and parameters}
+
+The robot is a rigid body on two driven wheels sharing one axle, with a sprung swivel caster at the front and a rigid swivel caster at the rear.
+The frame is ROS-style: origin on the floor under the axle centre, $x$ forward, $y$ left, $z$ up.
+Values come from \texttt{RV\_globals.txt}, \texttt{mass\_com\_tipover.txt} and \texttt{rv\_params.m}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}Lccl@{}}
+\toprule
+Quantity & Symbol & Value & Source \\
+\midrule
+Total mass & $m$ & \SI{8.67}{kg} & SolidWorks \\
+Centre of mass & $x_G,\ h$ & \SI{-2.0}{mm}, \SI{145.9}{mm} & SolidWorks \\
+Yaw / pitch inertia about COM & $I_{zz},\ I_{yy}$ & 0.2145, \SI{0.2497}{kg.m^2} & SolidWorks \\
+Wheel radius & $r$ & \SI{72}{mm} (Wasteland 144\,$\times$\,52) & \texttt{WHEEL\_D} \\
+Track & $b$ & \SI{365}{mm} & \texttt{TRACK} \\
+Caster contact from axle & $d$ & \SI{114.6}{mm} (136.5 $-$ 21.9 trail) & \texttt{CASTER\_X} \\
+Caster wheel radius & $r_c$ & \SI{26.3}{mm} & \texttt{CASTER\_D} \\
+Front spring (two in parallel) & $k,\ F_0$ & \SI{3.50}{N/mm}, \SI{10.7}{N} & 2 $\times$ Lee LC 032E 05 S \\
+Static contact loads & $N$ & wheels 29.0\,N each, front 14.9\,N, rear 12.1\,N & Simscape \\
+Motor resistance (lumped) & $R$ & \SI{2.18}{\ohm} & 12\,V / 5.5\,A \\
+Torque constant (output) & $K_t$ & \SI{0.500}{N.m/A} & 2.65 / (5.5 $-$ 0.2) \\
+Back-EMF constant (output) & $K_e$ & \SI{0.736}{V.s/rad} & $(12 - 0.2R)/15.7$ \\
+Gearbox loss torque & $\tau_f$ & \SI{0.10}{N.m} & $K_t \times 0.2$\,A \\
+Inductance & $L$ & \SI{1.5}{mH} (est.) & \texttt{rv\_params.m} \\
+Rotor inertia at output & $J_m$ & \SI{0.0049}{kg.m^2} (est.) & $10^{-6}\times70^2$ \\
+Wheel + hub inertia & $J_w$ & \SI{0.0011}{kg.m^2} (est.) & $0.6\,m_w r^2$ \\
+Torque limits per motor & --- & 0.98 / 2.45 / \SI{2.65}{N.m} & continuous / burst / stall \\
+Efficiency, rolling, friction & $\eta,\ C_{rr},\ \mu$ & 0.9, 0.02, 0.7 & assumed \\
+Battery (4S Li-ion) & $V_b$ & 12.8--16.8\,V, PWM cap 71\,\% & validation report \\
+\bottomrule
+\end{tabularx}
+\caption{Model parameters.}
+\end{table}
+
+$K_t$ and $K_e$ differ because $K_t$ is measured after the gearbox, so it includes gearbox losses at stall.
+Pololu does not publish a rotor inertia, so $J_m$ and $J_w$ are estimates; together they add about 2.3\,kg of equivalent mass in acceleration.
+
+% ------------------------------------------------------------------ FBD
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.027cm,y=0.027cm,
+  force/.style={-{Stealth[length=7pt]},very thick,accent},
+  dim/.style={quiet,thin},
+  part/.style={black!55,thick}]
+  % floor
+  \draw[black!70,thick] (-260,0) -- (285,0);
+  \foreach \x in {-250,-230,...,270} \draw[black!35] (\x,0) -- (\x-8,-8);
+  \node[quiet,font=\small,anchor=south east] at (285,2) {$x$ forward};
+  % body
+  \draw[black!35,dashed,rounded corners=6pt] (-223,35) rectangle (236,180);
+  % drive wheel
+  \draw[part] (0,72) circle (72);
+  \fill[black!55] (0,72) circle (3);
+  % casters
+  \draw[part] (114.6,26.3) circle (26.3);
+  \draw[part] (136.5,67) -- (136.5,55) -- (114.6,26.3);
+  \draw[part] (-114.6,26.3) circle (26.3);
+  \draw[part] (-136.5,67) -- (-136.5,55) -- (-114.6,26.3);
+  % COM
+  \filldraw[fill=accent!25,draw=accent,thick] (-2,145.9) circle (5);
+  \node[anchor=east,font=\small\bfseries] at (-10,145.9) {COM};
+  % forces
+  \draw[force] (-2,139) -- (-2,95) node[midway,right,black,font=\small] {$mg$};
+  \draw[force,dashed] (5,145.9) -- (75,145.9) node[right,black,font=\small] {$ma$ (braking)};
+  \draw[force] (0,-62) -- (0,-3);
+  \draw[force] (114.6,-62) -- (114.6,-3);
+  \draw[force] (-114.6,-62) -- (-114.6,-3);
+  \draw[force] (6,-14) -- (62,-14) node[midway,below,black,font=\footnotesize] {$2F = 2\eta\tau/r$};
+  \node[below,font=\small] at (0,-62) {$2N_w = 58.0$\,N};
+  \node[below,font=\small] at (114.6,-62) {$N_f = 14.9$\,N};
+  \node[below,font=\small] at (-114.6,-62) {$N_r = 12.1$\,N};
+  % dimension h
+  \draw[dim,dashed] (150,145.9) -- (262,145.9);
+  \draw[dim,|-|] (258,0) -- (258,145.9) node[midway,right,font=\small] {$h = 146$\,mm};
+  % dimension d
+  \draw[dim,|-|] (-114.6,-100) -- (0,-100) node[midway,below,font=\small] {$d = 115$\,mm};
+  \draw[dim,|-|] (0,-100) -- (114.6,-100) node[midway,below,font=\small] {$d = 115$\,mm};
+\end{tikzpicture}
+\caption{Side-view free-body diagram, to scale. Weight acts 2\,mm behind the axle; the drive wheels carry 58\,N and the casters share the rest.}
+\label{fig:fbd}
+\end{figure}
+
+% ==================================================================
+\section{Straight-line motion}
+
+In normal driving each motor needs between 0.07 and \SI{0.58}{N.m}, at most 60\,\% of its continuous rating. Traction, not torque, sets the hardest possible acceleration.
+
+\subsection{Equation of motion}
+Each wheel pushes with $F = \eta\tau/r$. Rolling resistance and the slope component of weight oppose it, and the rotor and wheel inertias add to the mass:
+\begin{equation}
+m_{eq}\,\dot v = \frac{2\eta\tau}{r} - m g\,(\sin\theta + C_{rr}\cos\theta),
+\qquad
+m_{eq} = m + \frac{2\,(J_w + J_m)}{r^2} \approx \SI{11.0}{kg}.
+\end{equation}
+Solving for the torque each motor needs:
+\begin{equation}
+\tau = \frac{r}{2\eta}\Big[m_{eq}\,a + m g\,(\sin\theta + C_{rr}\cos\theta)\Big],
+\qquad
+i = \frac{\tau + \tau_f}{K_t}.
+\end{equation}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Case & Torque per motor (N\,m) & \% of 0.98 continuous & Current (A) \\
+\midrule
+Flat, \SI{0.5}{m/s} cruise & 0.07 & 7 & 0.34 \\
+Flat, \SI{0.5}{m/s^2} acceleration & 0.29 & 29 & 0.78 \\
+5\textdegree{} ramp, cruise & 0.36 & 37 & 0.93 \\
+5\textdegree{} ramp + \SI{0.5}{m/s^2} & 0.58 & 60 & 1.37 \\
+\bottomrule
+\end{tabular}
+\caption{Drive load cases.}
+\end{table}
+
+\subsection{Limits}
+At continuous torque the two wheels give \SI{24.5}{N}: \SI{2.1}{m/s^2} on the flat or a 15.6\textdegree{} grade.
+The short-burst limit gives \SI{61}{N}, but the drive wheels carry only \SI{58}{N}, so friction caps acceleration at
+$a_{max} = \mu N_{wheels}/m - C_{rr} g = \SI{4.5}{m/s^2}$.
+On a slope, traction holds up to $\tan\theta = \mu\,N_{wheels}/W - C_{rr}$, i.e.\ 24.6\textdegree. Torque runs out first.
+
+\subsection{Load transfer and pitch}
+Accelerating or braking at $a$ applies $ma$ at height $h$; its moment shifts load between the casters at distance $d$:
+\begin{equation}
+\Delta N_{casters} = \frac{m\,a\,h}{d} = \SI{11.0}{N} \text{ per } \si{m/s^2}.
+\end{equation}
+Braking moves load forward. The rigid rear caster carries 12.1\,N at rest, so it lifts at $a = 12.1\,d/(mh) = \SI{1.1}{m/s^2}$.
+Above that, the robot pitches onto the front spring with stiffness $k d^2 - m g h = \SI{33.6}{N.m/rad}$ about the axle. With $I = I_{yy} + m h^2 = \SI{0.434}{kg.m^2}$ the nose bobs at about \SI{1.4}{Hz}.
+
+\subsection{Stopping distance}
+With command latency $t_\ell = \SI{50}{ms}$, $s = v\,t_\ell + v^2/(2a)$:
+\SI{150}{mm} from \SI{0.5}{m/s} at \SI{1}{m/s^2} (Simscape: \SI{155}{mm});
+\SI{275}{mm} from \SI{0.5}{m/s} at \SI{0.5}{m/s^2};
+\SI{105}{mm} from \SI{0.3}{m/s} at \SI{0.5}{m/s^2}.
+
+% ==================================================================
+\section{Motor electromechanics}
+
+With a fixed 71\,\% PWM cap, top speed follows the pack voltage, falling from 1.12 to \SI{0.85}{m/s} as the pack empties. Scaling the duty to the measured voltage holds it at \SI{1.13}{m/s}.
+
+\subsection{DC motor model}
+Referred to the gearbox output, PWM-averaged with duty $\delta$:
+\begin{equation}
+\delta V_b = R\,i + L\frac{di}{dt} + K_e\,\omega,
+\qquad
+\tau = K_t\,i - \tau_f,
+\qquad
+v = r\omega .
+\end{equation}
+In steady state the wheel-speed / torque line is
+\begin{equation}
+v = \frac{r}{K_e}\left[\delta V_b - \frac{R\,(\tau + \tau_f)}{K_t}\right].
+\end{equation}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.82\linewidth, height=6.4cm,
+  xlabel={Load torque per motor $\tau$ (N\,m)},
+  ylabel={Wheel speed $v$ (m/s)},
+  xmin=0, xmax=2.7, ymin=0, ymax=1.25,
+  grid=major, grid style={black!10},
+  legend style={font=\footnotesize, at={(0.98,0.97)}, anchor=north east, draw=black!20},
+  tick label style={font=\footnotesize}, label style={font=\small}]
+  \addplot[accent, very thick, domain=0:2.7, samples=2] {0.0978*(11.93-4.3636*(x+0.1))};
+  \addlegendentry{Full pack, 11.9\,V}
+  \addplot[accent!60, very thick, domain=0:2.7, samples=2] {0.0978*(10.51-4.3636*(x+0.1))};
+  \addlegendentry{Nominal, 10.5\,V}
+  \addplot[accent!30, very thick, domain=0:2.7, samples=2] {0.0978*(9.09-4.3636*(x+0.1))};
+  \addlegendentry{Empty, 9.1\,V}
+  \addplot[only marks, mark=*, mark size=2.2pt, black] coordinates {(0.07,0.5) (0.29,0.5) (0.36,0.3) (0.58,0.3)};
+  \addlegendentry{Load cases}
+  \draw[warn, dashed, thick] (axis cs:0.98,0) -- (axis cs:0.98,1.25) node[pos=0.93, left, font=\footnotesize, black] {continuous};
+  \draw[bad, dashed, thick] (axis cs:2.45,0) -- (axis cs:2.45,1.25) node[pos=0.93, left, font=\footnotesize, black] {short burst};
+\end{axis}
+\end{tikzpicture}
+\caption{Torque--speed lines with the 71\,\% PWM cap. Every load case sits well inside the empty-pack line and the continuous limit.}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Motor voltage & Case & No-load top speed (m/s) & Stall current (A) \\
+\midrule
+16.8\,V & Full pack, no cap & 1.60 & 7.7 \\
+11.9\,V & Full pack, 71\,\% cap & 1.12 & 5.5 \\
+10.5\,V & Nominal 14.8\,V, 71\,\% cap & 0.99 & 4.8 \\
+9.1\,V & Empty 12.8\,V, 71\,\% cap & 0.85 & 4.2 \\
+12.0\,V & Voltage-scaled duty, $\delta = 12/V_b$ & 1.13 & 5.5 \\
+\bottomrule
+\end{tabular}
+\caption{Effect of pack voltage and PWM strategy.}
+\end{table}
+
+The ESP32 already reads pack voltage from the motor-rail INA260; setting $\delta_{max} = 12/V_b$ keeps the motor at its 12\,V rating at any charge.
+
+\subsection{Time constants, driver and encoder}
+\begin{itemize}
+  \item Electrical: $L/R = \SI{0.7}{ms}$. Current follows the PWM average almost instantly; the DFR0601's 18--60\,kHz PWM is far faster.
+  \item Mechanical, per wheel: $J R/(K_t K_e) = \SI{0.17}{s}$ with $J = m r^2/2 + J_w + J_m$. A PI speed loop at 100\,Hz or faster has ample margin.
+  \item Driver: both motors stalled uncapped at 16.8\,V draw 15.4\,A from the pack, 10.9\,A capped; each channel stays under the DFR0601's 12\,A.
+  \item Encoder: 4480 counts per wheel turn, \SI{0.101}{mm} per count; 4.95\,kHz per wheel at \SI{0.5}{m/s}, 11.2\,kHz at \SI{1.13}{m/s}. A 10\,ms control period sees about 50 counts at \SI{0.5}{m/s} (2\,\% quantisation). The ESP32 PCNT units count this in hardware.
+\end{itemize}
+
+\subsection{Braking}
+\begin{itemize}
+  \item \textbf{Short brake} (driver inputs equal): $i = K_e\omega/R$ gives \SI{1.27}{N.m} per motor from \SI{0.5}{m/s}, about \SI{3.2}{m/s^2} initially, decaying with a \SI{0.17}{s} time constant. This exceeds the \SI{1.1}{m/s^2} that lifts the rear caster.
+  \item \textbf{Coast} (relay K1 open): only gearbox loss and rolling resistance act, about \SI{0.4}{m/s^2}; the robot rolls about \SI{0.3}{m} from \SI{0.5}{m/s}.
+\end{itemize}
+Which of the two the e-stop produces is still to be confirmed.
+
+% ==================================================================
+\section{Turning and yaw}
+
+The outer wheel runs out of speed long before the robot slides or tips. At \SI{0.5}{m/s} the yaw rate is limited to 3.4\,rad/s on a full pack and 1.9\,rad/s on an empty one.
+
+\subsection{Kinematics}
+The casters swivel freely and add no constraint:
+\begin{equation}
+v = \frac{v_R + v_L}{2},
+\qquad
+\omega_z = \frac{v_R - v_L}{b},
+\qquad
+v_{R,L} = v \pm \frac{\omega_z b}{2} \le v_{max}.
+\end{equation}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Pack state (71\,\% cap) & $v_{max}$ (m/s) & Max $\omega_z$ at 0.5\,m/s (rad/s) & Spin in place (rad/s) \\
+\midrule
+Full, 16.8\,V & 1.12 & 3.4 & 6.1 \\
+Nominal, 14.8\,V & 0.99 & 2.7 & 5.4 \\
+Empty, 12.8\,V & 0.85 & 1.9 & 4.7 \\
+\bottomrule
+\end{tabular}
+\caption{Turning limits. Set the Nav2 limits from the empty-pack row unless duty scaling is used.}
+\end{table}
+
+\subsection{Yaw dynamics}
+Opposing wheel forces make a yaw moment; caster swivel and tyre scrub add a small resisting moment $M_s$:
+\begin{equation}
+J_{yaw}\,\dot\omega_z = (F_R - F_L)\,\frac{b}{2} - M_s,
+\qquad
+J_{yaw} = I_{zz} + 2\,(J_w + J_m)\left(\frac{b}{2r}\right)^2 \approx \SI{0.29}{kg.m^2}.
+\end{equation}
+At continuous torque the wheels give \SI{4.47}{N.m} of yaw moment, so yaw acceleration can reach about \SI{15}{rad/s^2}.
+
+\subsection{Lateral limits}
+A turn makes $a_y = v\,\omega_z$, which is \SI{1.5}{m/s^2} at \SI{0.5}{m/s} and 3\,rad/s.
+\begin{itemize}
+  \item \textbf{Sliding:} the swivelling casters give almost no side force, so sideways slip starts at $\mu N_{wheels}/m = \SI{4.7}{m/s^2}$.
+  \item \textbf{Load shift:} $m a_y h / b = \SI{5.2}{N}$ at \SI{1.5}{m/s^2}; wheel loads go from 29\,N each to about 24\,/\,34\,N (Simscape: 21.5\,/\,33.3\,N).
+  \item \textbf{Tipping:} it tips about a wheel--caster diagonal, $e = \SI{95.4}{mm}$ from the COM, with outward normal component $|n_y| = 0.532$:
+  \begin{equation}
+  a_{y,tip} = \frac{g\,e}{h\,|n_y|} = \frac{9.81 \times 0.0954}{0.1459 \times 0.532} = \SI{12.1}{m/s^2},
+  \end{equation}
+  2.6 times the slide limit, so RoamView slides long before it tips.
+\end{itemize}
+In a spin reversal (3\,rad/s reversed in 0.15\,s), Simscape gives \SI{0.49}{N.m} bending at the gearbox bushing, below the \SI{0.87}{N.m} of a 2\,g bump. Pololu gives no radial rating, so limit spin-reversal rates in firmware.
+
+% ==================================================================
+\section{Obstacles and stability}
+
+The drive wheels climb a 15\,mm edge with torque to spare. The front caster cannot with the current spring: compressing the spring loads the caster faster than the drive wheels can push it.
+
+\subsection{Drive wheel on a step}
+A wheel of radius $r$ meets a step of height $h_s$ at angle $\varphi$ with $\cos\varphi = (r - h_s)/r$, and needs about $\tau = N r \sin\varphi$ to pivot over it.
+For $r = \SI{72}{mm}$, $h_s = \SI{15}{mm}$: $\varphi = 37.7^\circ$, lever \SI{44}{mm};
+$\tau = \SI{1.28}{N.m}$ at the Simscape load $N = \SI{29}{N}$ and \SI{1.85}{N.m} at the hand-calc load of 42\,N. Both are under the \SI{2.45}{N.m} short-burst limit.
+
+\subsection{Caster on a step}
+The 26.3\,mm caster meets the same edge at $\varphi_c = 64.6^\circ$ ($\tan\varphi_c = 2.10$). Only the drive wheels can push it up, through friction:
+\begin{equation}
+N_c \tan\varphi_c \le \mu\,(W - N_c - N_{other})
+\;\;\Rightarrow\;\;
+N_c \le \frac{\mu\,(W - N_{other})}{\tan\varphi_c + \mu} = \SI{18.2}{N}.
+\end{equation}
+The front caster load is the spring force $F_0 + kx$, and it rises as the carriage compresses on the edge:
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}Lccl@{}}
+\toprule
+Front spring (both springs) & Preload & Reaches 18.2\,N after & Simscape, 15\,mm threshold \\
+\midrule
+Current CAD: 2 $\times$ Lee LC 032E 05 S, 3.50\,N/mm & 10.7\,N & 2.1\,mm & not run (stiffer than 3.0\,N/mm) \\
+Earlier design: 2 $\times$ 1.5\,N/mm & 12\,N & 2.1\,mm & \fail{} forward and reverse \\
+Recommended: 2 $\times$ 0.5\,N/mm & 12\,N & 6.2\,mm & \pass{} both ways; arena course finished \\
+\bottomrule
+\end{tabularx}
+\caption{Front-caster spring versus the threshold condition.}
+\end{table}
+
+The static check is a guide only, since rear-caster load and pitch change during the climb, but its trend matches Simscape.
+For 0.5\,N/mm and 6\,N per spring at the 16\,mm installed length, the free length is about 28\,mm, and the solid length must be under 6\,mm to survive the 10\,mm bump.
+A 3-inch caster lowers the edge angle to 53\textdegree, but on its own it still stalls with the stiff spring.
+
+\subsection{Tip-over}
+Static tip angles are 33.2\textdegree{} (drawer closed) and 24.3\textdegree{} (drawer 250\,mm out), both above the 20\textdegree{} rule. Dynamically the robot tips when $a > g\,e/h$:
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+Direction & Margin $e$ & Tip accel. & Traction limit & Result \\
+\midrule
+Forward (braking) & 116.6\,mm & \SI{7.8}{m/s^2} & \SI{4.5}{m/s^2} & slides first \\
+Backward, drawer closed & 112.6\,mm & \SI{7.6}{m/s^2} & \SI{4.5}{m/s^2} & slides first \\
+Backward, drawer out 250\,mm & 77.8\,mm & \SI{5.2}{m/s^2} & \SI{4.5}{m/s^2} & slides, small margin \\
+Sideways & 95.4\,mm (diagonal) & \SI{12.1}{m/s^2} & \SI{4.7}{m/s^2} & slides first \\
+\bottomrule
+\end{tabular}
+\caption{Dynamic tip-over limits.}
+\end{table}
+
+Before it could tip, a caster lifts and the robot rocks onto the other: the rear caster at \SI{1.1}{m/s^2} braking, the front at $14.9\,d/(mh) = \SI{1.35}{m/s^2}$ in a hard launch.
+The Simscape e-stop run shows exactly this rocking at \SI{5.9}{m/s^2} peak without tipping. Keep firmware ramps at \SI{1}{m/s^2} or less.
+
+\subsection{Cliff stop}
+Each ToF beam is tilted 50\textdegree{} from vertical, mounted 218\,mm out and 72\,mm up. It lands $218 + 72\tan 50^\circ = \SI{304}{mm}$ from the axle, \SI{189}{mm} beyond the front caster contact.
+The robot stops before the caster reaches the edge if $v\,t_\ell + v^2/(2a) \le \SI{0.189}{m}$:
+up to \SI{0.57}{m/s} at \SI{1}{m/s^2}, and up to \SI{0.41}{m/s} at \SI{0.5}{m/s^2} (50\,ms latency).
+The 0.5\,m/s cruise is safe only with the 1\,m/s$^2$ stop, which lifts the rear caster as the robot halts.
+
+% ==================================================================
+\section{Cross-check and open issues}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Quantity & This analysis & Simscape (Nov 6) & \texttt{hand\_calcs.py} \\
+\midrule
+Cruise torque, 0.5\,m/s flat & 0.07\,N\,m & 0.06\,N\,m & 0.07\,N\,m \\
+0.5\,m/s$^2$ acceleration torque & 0.29\,N\,m & 0.27\,N\,m & 0.24\,N\,m \\
+5\textdegree{} ramp + 0.5\,m/s$^2$ & 0.58\,N\,m & 0.54\,N\,m & 0.54\,N\,m \\
+Stop from 0.5\,m/s at 1\,m/s$^2$ & 150\,mm & 155\,mm & 125\,mm \\
+Wheel loads, 1.5\,m/s$^2$ turn & 23.8\,/\,34.2\,N & 21.5\,/\,33.3\,N & --- \\
+Sideways tip & 12.1\,m/s$^2$ & $\approx$12.3\,m/s$^2$ & --- \\
+Forward tip (braking) & 7.8\,m/s$^2$ & no tip at 5.9\,m/s$^2$ & 7.6\,m/s$^2$ \\
+Static wheel load & 29\,N & 29.0\,N & 41.9\,N \\
+\bottomrule
+\end{tabular}
+\caption{Agreement with the existing models.}
+\end{table}
+
+\begin{itemize}
+  \item \texttt{hand\_calcs.py} uses $g(x_f + x_G)/h$ for the forward tip; with $x_G = \SI{-2}{mm}$ that is the rear margin (112.6\,mm) instead of the front (116.6\,mm). Conservative by about 3\,\%.
+  \item It also ignores the front-spring preload, giving each wheel 42\,N instead of 29\,N. Available traction drops from 59 to 41\,N, which is why the caster threshold passes by hand but fails in simulation.
+\end{itemize}
+
+\subsection*{Open issues}
+\begin{enumerate}
+  \item Replace the front spring (Lee LC 032E 05 S, 1.751\,N/mm each) with about 0.5\,N/mm, 6\,N preload at 16\,mm installed, solid length under 6\,mm. Rerun \texttt{watch\_case("threshold")}.
+  \item Update \texttt{rv\_params.m} to the CAD spring (2 $\times$ 1.751\,N/mm, 10.7\,N) and rerun \texttt{run\_all}; it still models 2 $\times$ 1.5\,N/mm.
+  \item Firmware: scale PWM duty as $12/V_b$ from the INA260; limit acceleration and braking to \SI{1}{m/s^2}; limit spin-reversal rate.
+  \item Confirm the e-stop behaviour: coast (about 0.3\,m from 0.5\,m/s) or short brake (about 3\,m/s$^2$, lifts the rear caster).
+  \item Set Nav2 velocity limits from the empty-pack row unless duty scaling is in.
+  \item Measure rotor and wheel inertia (spin-down test); both are estimates here.
+  \item Weigh the built robot and update \texttt{mass\_table.csv}; every load scales with mass.
+\end{enumerate}
+
+\subsection*{Sources}
+{\small
+\begin{itemize}[leftmargin=*]
+  \item RobotCAD: \texttt{Admin/RV\_globals.txt}; \texttt{Drawings/RV-100\_BOM.csv}
+  \item RobotCAD: \texttt{Simulation/MassProps/mass\_com\_tipover.txt}
+  \item RobotCAD: \texttt{Simulation/Motion/hand\_calcs\_drivetrain.txt}
+  \item RobotCAD: \texttt{Simulation/MATLAB/rv\_params.m}
+  \item RobotCAD, \texttt{Simulation/MATLAB/results/}: \texttt{matlab\_dynamics.txt},
+        \texttt{matlab\_drivetrain\_electrical.txt}, \texttt{matlab\_caster\_spring.txt}
+  \item Motor data: \href{https://www.pololu.com/product/4754/specs}{Pololu \#4754 specifications}
+\end{itemize}
+}
+
+\end{document}

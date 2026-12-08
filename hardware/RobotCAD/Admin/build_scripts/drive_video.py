@@ -5,7 +5,7 @@ threshold and tip-over stability, with live wheel speeds, motor torque and suspe
     python drive_video.py --stills         # also saves one PNG per segment
     python drive_video.py --only 6,7       # render just some segments (1-based), for checking
 
-Needs numpy, trimesh, pyvista and imageio-ffmpeg (the %LOCALAPPDATA%\\rvcv venv has them).
+Run it with the Admin\\.venv Python (requirements.txt), or through rebuild.py.
 Geometry is the per-component STLs from export_fov_stl.py, so every part sits where the CAD puts it. This is
 a kinematic and quasi-static illustration, not a dynamics simulation: the body pose on uneven ground comes
 from the wheel and caster contacts, the front caster spring takes up what the rigid supports cannot, and
@@ -26,16 +26,20 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from export_urdf import ROOT, STL_DIR, SW_TO_ROS, parse_name, read_globals  # noqa: E402
 from bay_video import COLOUR, hex_rgb, smooth, translate, cam_at  # noqa: E402
+from rvbuild.video import Chunk, encoder_name, movie_kwargs  # noqa: E402
+from cots_data import RV501_MOTOR  # noqa: E402
+from hand_calcs import CRR, ETA, min_tip_angle, read_mass_inertia, wheel_load  # noqa: E402
 
 FPS = 30
 G = read_globals()
 mm = 1e-3
 g0 = 9.81
 
-# ---- robot numbers (CAD, globals, validation report)
-MASS = 8.67                                   # kg, MassProps/mass_com_tipover.txt
-COM = np.array([-2.0, 0.1, 145.9]) * mm       # ROS, floor under the axle
-IZZ = 0.2145                                  # kg m^2 about the COM
+# ---- robot numbers: CAD mass properties (validate.py massprops), globals, motor datasheet (cots_data)
+MI = read_mass_inertia()
+MASS = MI["mass"]                             # kg
+COM = np.array([MI["com_x"], MI["com_y"], MI["com_z"]]) * mm       # ROS, floor under the axle
+IZZ = MI["Izz"]                               # kg m^2 about the COM
 R_W = G["WHEEL_D"] / 2 * mm                   # 0.072
 TRACK = G["TRACK"] * mm                       # 0.365
 A_Z = G["AXLE_Z"] * mm                        # axle height
@@ -45,10 +49,10 @@ SWIVEL_F, SWIVEL_R = G["CASTER_X"] * mm, -G["CASTER_X"] * mm
 XF, XR = SWIVEL_F - TRAIL, SWIVEL_R - TRAIL   # caster contacts when trailing (driving forward)
 TRAVEL = (G["SPRING_L"] - G["SPRING_SEAT"]) * mm
 K_SPRINGS = 2 * G["SPRING_K"] / mm            # N/m, both springs
-N_WHEEL = 41.9                                # N per drive wheel, static split
-CRR, ETA = 0.02, 0.9
-TAU_CONT, TAU_INST, TAU_STALL, I0, ISTALL = 0.98, 2.45, 2.65, 0.2, 5.5
-TIP_ANGLE = 33.2                              # deg, rear-left/right edge, drawer closed
+N_WHEEL = wheel_load(MASS, MI["com_x"], G)   # N per drive wheel, static split
+TAU_CONT, TAU_INST, TAU_STALL = RV501_MOTOR["cont_nm"], RV501_MOTOR["inst_nm"], RV501_MOTOR["stall_nm"]
+I0, ISTALL = RV501_MOTOR["no_load_a"], RV501_MOTOR["stall_a"]
+TIP_ANGLE = min_tip_angle()                   # deg, drawer closed
 
 SKINS = {"RV-313", "RV-314", "RV-315", "RV-305"}
 GREEN, AMBER, RED, BLUE = "#16a34a", "#d97706", "#dc2626", "#2563eb"
@@ -406,6 +410,7 @@ def main():
     ap.add_argument("--stills", action="store_true")
     ap.add_argument("--only", default="")
     ap.add_argument("--size", default="1920x1080")
+    ap.add_argument("--chunk", default=None, help="I/K: render only the I-th of K equal frame ranges (rebuild.py)")
     a = ap.parse_args()
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     W, H = (int(v) for v in a.size.split("x"))
@@ -566,7 +571,9 @@ def main():
 
     # ---------------------------------------------------------------------------------------------- render
     pl.subplot(0, 0)
-    pl.open_movie(a.out, framerate=FPS, quality=8, macro_block_size=8)
+    chunk = Chunk.parse(a.chunk, sum(len(seg["frames"]) for si, seg in enumerate(S) if not only or si + 1 in only))
+    pl.open_movie(a.out, framerate=FPS, macro_block_size=8, **movie_kwargs())
+    print("encoder:", encoder_name(), flush=True)
     wl = wr = 0.0
     prev_cam, total = None, 0
     for si, seg in enumerate(S):
@@ -790,9 +797,10 @@ def main():
                 foc = start_cam[1] * (1 - kk) + foc * kk
             cam.position, cam.focal_point, cam.up = pos, foc, (0, 0, 1)
             cam.clipping_range = (0.01, 20)
-            pl.write_frame()
+            if chunk.want(total):
+                pl.write_frame()
             total += 1
-            if a.stills and k == int(len(frames) * (0.55 if key != "tip" else 0.62)):
+            if a.stills and chunk.want(total - 1) and k == int(len(frames) * (0.55 if key != "tip" else 0.62)):
                 pl.screenshot(os.path.splitext(a.out)[0] + f"_seg{si + 1:02d}.png")
         prev_cam = (np.array(cam.position), np.array(cam.focal_point))
         if key == "step":

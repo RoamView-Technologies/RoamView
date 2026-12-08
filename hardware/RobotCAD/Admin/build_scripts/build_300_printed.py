@@ -127,7 +127,7 @@ def bumper_switch_pockets():
 def p305_bumper(sw):
     """Local origin = IF_Bumper (back face, BUMPER_Z0); the bumper rides BUMPER_GAP proud of the front skin on two
     guide pins. TPU; two pockets over the bumper-switch brackets (RV-317 + Omron D2F), two windows for the front
-    cliff-sensor cradles (RV-307), which are fixed to the frame."""
+    cliff-sensor cradles (RV-307) and one centre window for the charge-pad bracket (RV-306), all fixed to the frame."""
     c = Cots(sw, "RV-305", "Bumper", PR, "Front soft bumper (TPU): 2 bumper-switch pockets, 2 cliff-sensor windows",
              source="PRINT", color=TPU, Material="TPU 95A", link_globals=True,
              DimSource="globals BODY_W, BUMPER_T/GAP, BUMPER_Z0/Z1, BSW_Y, CLIFF_*")
@@ -141,24 +141,70 @@ def p305_bumper(sw):
     c.feature("GuidePins", "x", 0, [("circle", (sy * 150, 20), 5.0) for sy in (1, -1)], 10, +1, cut=True)
     win, _ = cliff_windows(G["BUMPER_Z0"])
     c.feature("CliffWindows", "x", 0, win, G["BUMPER_T"], +1, cut=True)
+    c.feature("PadWindow", "x", 0, [pad_window(G["BUMPER_Z0"])], G["BUMPER_T"], +1, cut=True)
     c.frame("IF_Mount")
     return c.finish()
 
 
+# Front charge-pad bracket (RV-306). Local frame = IF_ChargePads: front skin outer face, y = 0, z = CONTACT_Z (centre of
+# the pad array), x forward. Two poles stacked on the centreline: + pad at CONTACT_Z + CONTACT_DZ, - pad below. Each
+# U-shaped RV-435 pad wraps the bracket sides and is screwed into them, so the contact face is clean edge to edge.
+PADB_W2, PADB_H2 = 32.0, 38.0                       # bracket half width (pad inner width) / half height
+WIN_CLR_Y, WIN_CLR_Z = 5.0, 2.0                     # bumper window clearance: pad flange + screw head at the sides
+PAD_FLANGE, PAD_SCREW_X = 10.0, 5.0                 # pad side flange length and its screw, back from the pad seat
+PAD_BOLT_Y = 22.0                                   # 2x M4 into the MidCross slot
+PAD_WIRE_Y = 8.0                                    # pad wires, behind each pad; back channel down to the skin slot
+SKIN_WIRE_Z = (63.0, 70.0)                          # wire slot in the front skin, between bottom ring and MidCross
+MAGNET = (30.4, 10.4, 5.2)                          # HW-14 30 x 10 x 5 N52 bar, lying along y behind the pad gap
+#                                                     (brass is non-magnetic): sensed across the lateral docking error
+
+
+def padb_depth():
+    """Skin face to the pad seat: the pads' contact face must land on CONTACT_X."""
+    skin = G["RAIL_X"] + G["PROFILE"] / 2 + G["SKIN_T"]
+    return G["CONTACT_X"] - G["PAD_T"] - skin
+
+
+def pad_window(z_ref):
+    """Bumper / skin window around the pad bracket, as a (y, z) rect relative to z_ref."""
+    zc = G["CONTACT_Z"] - z_ref
+    w, h = PADB_W2 + WIN_CLR_Y, PADB_H2 + WIN_CLR_Z
+    return ("rect", (-w, zc - h), (w, zc + h))
+
+
 def p306_padholder(sw):
-    """Local origin = IF_ChargePads (pad contact face, CONTACT_X / CONTACT_Z). Hangs under the floor pan."""
-    c = Cots(sw, "RV-306", "ChargePadHolder", PR, "Charging pad holder with dock-detect magnet pocket",
-             source="PRINT", color=PETG, Material="PETG",
-             DimSource="pads at CONTACT_Y; magnet d6x3 for the dock reed/Hall switch")
-    cy = G["CONTACT_Y"]
-    c.feature("Plate", "z", 0, [("rectc", (0, 0), 40, 160)], 5, +1)
-    c.feature("PadPockets", "z", 0, [("rectc", (0, sy * cy), 20, 26) for sy in (1, -1)], 1, +1, cut=True)
-    c.feature("PadInserts_M3", "z", 0, [("circle", (0, sy * cy), M3[0]) for sy in (1, -1)], 5, +1, cut=True)
-    c.feature("Magnet", "z", 0, [("circle", (0, 0), 6.0)], 3, +1, cut=True)
-    c.feature("FrameBolts", "z", 0, [("circle", (-14, sy * 60), 4.3) for sy in (1, -1)], 5, +1, cut=True)
+    """Rigid front bracket for the two stacked charge pads, 2x M4 through the front skin into the MidCross T-slot. It
+    passes through a window in the floating bumper, so the dock contacts push on the frame, never on the bumper
+    switches. A 30 x 10 x 5 bar magnet (HW-14) behind the pad gap is what the dock senses. Pad wires drop to a skin
+    slot."""
+    D = padb_depth()
+    assert D > PAD_FLANGE + 2, f"pad bracket too thin ({D:.1f})"
+    zb = G["MIDX_Z"] - G["CONTACT_Z"]                                   # MidCross slot, local z
+    dz = G["CONTACT_DZ"]
+    assert dz + G["PAD_H"] / 2 <= PADB_H2 and G["PAD_W"] / 2 == PADB_W2 + G["PAD_T"], "pads do not fit the bracket"
+    c = Cots(sw, "RV-306", "ChargePadHolder", PR, "Front charge-pad bracket (through the bumper), dock-detect magnet",
+             source="PRINT", color=PETG, Material="PETG", Print="on its back face, no supports",
+             DimSource="pad face at CONTACT_X; poles at CONTACT_Z +- CONTACT_DZ; 2x M4 to MidCross; magnet 30x10x5")
+    c.feature("Body", "x", 0, [("rectc", (0, 0), 2 * PADB_W2, 2 * PADB_H2)], D, +1)
+    # 1 x 1 chamfers on the two front vertical edges: the brass U bends around them (inside radius T / 2)
+    c.feature("BendRelief", "z", -PADB_H2, [("poly", [(D, sy * PADB_W2), (D - 1, sy * PADB_W2), (D, sy * (PADB_W2 - 1))])
+                                            for sy in (1, -1)], 2 * PADB_H2, +1, cut=True)
+    bolts = [(sy * PAD_BOLT_Y, zb) for sy in (1, -1)]
+    c.feature("Bolts_M4", "x", 0, [("circle", p, 4.5) for p in bolts], D, +1, cut=True)
+    c.feature("BoltHeads", "x", D, [("circle", p, 8.0) for p in bolts], D - 6, -1, cut=True)
+    xs = D - PAD_SCREW_X
+    for nm, sy in (("PadInsertsL_M3", 1), ("PadInsertsR_M3", -1)):
+        c.feature(nm, "y", sy * PADB_W2, [("circle", (xs, sz * dz), M3[0]) for sz in (1, -1)], M3[1], -sy, cut=True)
+    assert MAGNET[0] / 2 + 1 < PAD_BOLT_Y - 4, "magnet pocket runs into the bolt counterbores"
+    c.feature("Magnet", "x", D, [("rectc", (0, 0), MAGNET[0], MAGNET[1])], MAGNET[2], -1, cut=True)
+    wires = [(PAD_WIRE_Y, dz), (PAD_WIRE_Y, SKIN_WIRE_Z[0] + 3.5 - G["CONTACT_Z"])]
+    c.feature("PadWires", "x", 0, [("circle", p, 4.0) for p in wires], D, +1, cut=True)
+    c.feature("WireChannel", "x", 0, [("rect", (PAD_WIRE_Y - 4, SKIN_WIRE_Z[0] - G["CONTACT_Z"]),
+                                               (PAD_WIRE_Y + 4, dz + 4))], 4, +1, cut=True)
     c.frame("IF_Mount")
-    c.frame("IF_PadL", (0, cy, 0))
-    c.frame("IF_PadR", (0, -cy, 0))
+    c.frame("IF_PadPos", (D, 0, dz))
+    c.frame("IF_PadNeg", (D, 0, -dz))
+    c.frame("IF_Magnet", (D, 0, 0))
     return c.finish()
 
 
@@ -267,7 +313,7 @@ def p309_carriage(sw):
     c = Cots(sw, "RV-309", "FrontCasterCarriage", PR, "Front caster sprung carriage plate", source="PRINT",
              color=PETG, Material="PETG",
              DimSource="goBILDA 3621-0001-0001 M8 stud through the centre, M8 nyloc nut on top; guide pins at +-18 "
-                       "(x); Lee Spring LC 032E 05 S springs at +-18 (y) on 7.0 pilots (spring ID 7.52)")
+                       "(x); Lee Spring LC 026EE 10S springs at +-18 (y) on 7.0 pilots (spring ID 8.21)")
     c.feature("Plate", "z", 0, [("rectc", (0, 0), 44, 48)], 4, +1)
     c.feature("SpringPilots", "z", 4, [("circle", (0, sy * 18), 7.0) for sy in (1, -1)], 1.5, +1)
     c.feature("Holes", "z", 0, [("circle", (0, 0), 9.0)] + [("circle", (sx * 18, 0), 4.4) for sx in (1, -1)],
@@ -347,6 +393,37 @@ def p313_skinside(sw):
 
 TRAY_WALL = 43.5                                   # RV-432 wall top above the tray underside (build_430)
 DRAWER_TOP = max(G["SM_T"] + G["BAT_H"], TRAY_WALL)  # tallest thing that passes through the rear opening
+FACE_HALF_W, OPENING_HALF_W = 65.0, 67.0              # face plate, rear-skin opening (clears the +-1.5 mm side play)
+
+# Drawer snap latch. One PETG hook on top of the drawer face (RV-316) runs forward through the rear opening above
+# the tray walls; its lip springs up in front of a catch rib on the inside of the rear skin (RV-315). Both lip faces
+# are 30 deg ramps, so it clicks home in the last 0.5 mm of travel and lets go with a firm pull on the handle
+# (about 14 N plus the XT60): the hook tip is inside the robot, out of reach of a thumb tab.
+LATCH_T, LATCH_L, LATCH_W = 2.0, 16.0, 12.0          # arm thickness, length from the plate's front face, width
+LATCH_LIP, LATCH_CLEAR = 1.5, 0.4                    # lip height above the arm; catch rib bottom above the arm top
+LATCH_ARM_TOP = DRAWER_TOP + 4 - 1.0                 # arm top above the tray underside: 1 mm under the opening top
+LATCH_LIP_X = (LATCH_L - 7.0, LATCH_L)               # lip footprint along the arm (from the plate's front face)
+LATCH_RAMP = LATCH_LIP / math.tan(math.radians(30))  # run of each 30 deg lip ramp
+LATCH_CATCH_X = -(G["RAIL_X"] + G["PROFILE"] / 2) + LATCH_LIP_X[0] - 0.5   # rib front face, robot x, drawer shut
+
+
+# Battery blind-mate XT60. The female (battery side, recessed live contacts) sits in a printed cap on the tray's inner
+# end (RV-320) inside a sleeve. The male sits in a printed carrier (RV-319) that floats on two M3 shoulder screws in
+# oversized holes of a bracket (RV-318) bolted to the top of the front MidCross. Pushing the drawer home, the
+# carrier's nose enters the sleeve's funnel, which centres it before the pins meet. XT60 bodies: Amass V1.2
+# drawing (8.1 x 15.5; female 20.2 long, male 20.5 with a 16 mm shell), 8 mm engagement assumed.
+XT60_ENGAGE = 8.0                                  # female nose inside the male shell when seated
+XT60_FLOAT_Y, XT60_FLOAT_Z = 1.5, 1.0              # carrier float on its shoulder screws
+XT60_FUNNEL_HALF_Y, XT60_FUNNEL_HALF_Z = 3.5, 2.0  # sleeve mouth opening beyond the bore, each side
+XT60_AXIS_Z = G["DRAWER_Z"] + G["SM_T"] + 10.0     # mating axis, robot z (10 mm above the tray floor)
+XT60_SEAT_X = 125.0 + 2.0                          # female front face, robot x, drawer shut (tray end + 2)
+XT60_BODY = (15.5, 8.1)                            # connector outline (y, z)
+XT60_NOSE = (XT60_BODY[0] + 2.4, XT60_BODY[1] + 2.4)  # carrier nose tube around the male (y, z)
+XT60_BORE = (XT60_NOSE[0] + 0.4, XT60_NOSE[1] + 0.4)  # sleeve bore around the nose
+XT60_SLEEVE_MOUTH = (XT60_BORE[0] + 2 * (XT60_FUNNEL_HALF_Y + 1.0),   # sleeve outline: funnel + 1 mm wall
+                     XT60_BORE[1] + 2 * (XT60_FUNNEL_HALF_Z + 1.0))
+XT60_FLANGE = (44.0, 20.0)                         # carrier flange (y, z)
+XT60_SLEEVE_X = (-6.5, 12.0)                       # sleeve, cap-local x (tray end = 0)
 
 
 def skin_end(sw, pn, name, desc, opening):
@@ -362,15 +439,25 @@ def skin_end(sw, pn, name, desc, opening):
         # hitting a 46 mm opening; the 38 mm pack sits lower than the RV-432 walls)
         z0 = G["DRAWER_Z"] - 2 - G["PAN_TOP"]
         z1 = G["DRAWER_Z"] + DRAWER_TOP + 4 - G["PAN_TOP"]
-        c.feature("DrawerOpening", "x", 0, [("rect", (-66, z0), (66, z1))], G["SKIN_T"], +1, cut=True)
+        c.feature("DrawerOpening", "x", 0, [("rect", (-OPENING_HALF_W, z0), (OPENING_HALF_W, z1))], G["SKIN_T"], +1, cut=True)
+        # snap-latch catch for the RV-316 hook: a rib on the inside face just above the opening; the hook lip
+        # clicks in front of it. Local +x points out of the robot here, so the rib grows toward -x.
+        zr = G["DRAWER_Z"] + LATCH_ARM_TOP + LATCH_CLEAR - G["PAN_TOP"]
+        c.feature("LatchCatch", "x", 0, [("rect", (-(LATCH_W / 2 + 3), zr), (LATCH_W / 2 + 3, zr + 10))],
+                  LATCH_LIP_X[0] - 0.5, -1)
     else:
-        c.feature("LightSlot", "x", 0, [("rect", (-130, h - 16), (130, h - 10))], G["SKIN_T"], +1, cut=True)
         # bumper-switch brackets (RV-317): M4 into the MidCross slot; lead hole inboard, below the MidCross
         zm = G["MIDX_Z"] - G["PAN_TOP"]
         c.feature("SwitchBolts", "x", 0, [("circle", (sy * G["BSW_Y"], zm), 4.5) for sy in (1, -1)],
                   G["SKIN_T"], +1, cut=True)
         yl = G["BSW_Y"] - BSW_W / 2 - 2.5
         c.feature("SwitchLeads", "x", 0, [("rectc", (sy * yl, zm - 12.5), 4, 5) for sy in (1, -1)],
+                  G["SKIN_T"], +1, cut=True)
+        # charge-pad bracket (RV-306): 2x M4 into the MidCross slot, pad wires through a slot below the MidCross
+        c.feature("PadBolts", "x", 0, [("circle", (sy * PAD_BOLT_Y, zm), 4.5) for sy in (1, -1)],
+                  G["SKIN_T"], +1, cut=True)
+        c.feature("PadWires", "x", 0, [("rect", (PAD_WIRE_Y - 4, SKIN_WIRE_Z[0] - G["PAN_TOP"]),
+                                                (PAD_WIRE_Y + 4, SKIN_WIRE_Z[1] - G["PAN_TOP"]))],
                   G["SKIN_T"], +1, cut=True)
     # cliff cradles (RV-307): 2x M4 through the skin into the MidCross slot; cable hole inboard, between the
     # bottom ring and the MidCross
@@ -387,7 +474,7 @@ def skin_end(sw, pn, name, desc, opening):
 
 
 def p314_skinfront(sw):
-    return skin_end(sw, "RV-314", "SkinFront", "Front skin panel with status light slot", False)
+    return skin_end(sw, "RV-314", "SkinFront", "Front skin panel", False)
 
 
 def p315_skinrear(sw):
@@ -396,11 +483,168 @@ def p315_skinrear(sw):
 
 def p316_drawerface(sw):
     """Local origin = tray IF_Face (rear end of the tray floor). Face plate + pull handle, outside the tray."""
-    c = Cots(sw, "RV-316", "DrawerFace", PR, "Battery drawer face with pull handle", source="PRINT",
-             color=(0.17, 0.2, 0.24), Material="PETG", DimSource="covers rear opening (battery or tray wall + 4 mm)")
+    c = Cots(sw, "RV-316", "DrawerFace", PR, "Battery drawer face with pull handle and snap latch", source="PRINT",
+             color=(0.17, 0.2, 0.24), Material="PETG",
+             DimSource="covers rear opening (battery or tray wall + 4 mm); latch hook LATCH_* (2 % strain max)")
     top = DRAWER_TOP + 4
-    c.feature("Plate", "x", 0, [("rect", (-65, -2), (65, top))], 4, -1)
+    c.feature("Plate", "x", 0, [("rect", (-FACE_HALF_W, -2), (FACE_HALF_W, top))], 4, -1)
     c.feature("Handle", "x", -4, [("rect", (-35, top - 22), (35, top - 14))], 10, -1)
+    c.feature("LatchArm", "x", 0, [("rect", (-LATCH_W / 2, LATCH_ARM_TOP - LATCH_T), (LATCH_W / 2, LATCH_ARM_TOP))],
+              LATCH_L, +1)
+    x0, x1 = LATCH_LIP_X
+    c.feature("LatchLip", "y", -LATCH_W / 2, [("poly", [(x0, LATCH_ARM_TOP), (x0 + LATCH_RAMP, LATCH_ARM_TOP + LATCH_LIP),
+                                                         (x1 - LATCH_RAMP, LATCH_ARM_TOP + LATCH_LIP),
+                                                         (x1, LATCH_ARM_TOP)])], LATCH_W, +1)
+    c.frame("IF_Mount")
+    return c.finish()
+
+
+def p318_xt60bracket(sw):
+    """Local origin = layout IF_XT60: top face of the front MidCross on the centreline, x forward. Floor along the
+    MidCross top, side walls, and a face plate at the back carrying two M3 heat-set inserts for the carrier's
+    shoulder screws. 2x M4 into the MidCross top slot."""
+    c = Cots(sw, "RV-318", "XT60Bracket", PR, "Battery connector bracket (holds the floating XT60 carrier)",
+             source="PRINT", color=PETG, Material="PETG", DimSource="MidCross top slot; XT60_* in build_300_printed")
+    zc = XT60_AXIS_Z - (G["MIDX_Z"] + G["PROFILE"] / 2)          # mating axis above the MidCross top
+    xf = 144.0 - G["RAIL_X"]                                       # face plate rear face (carrier flange), local x
+    c.feature("Floor", "z", 0, [("rect", (xf + 3, -25), (G["PROFILE"] / 2, 25))], 3, +1)
+    c.feature("Face", "x", xf, [("rect", (-25, 0), (25, zc + XT60_FLANGE[1] / 2 + 4))], 3, +1)
+    c.feature("Walls", "z", 0, [("rect", (xf + 3, 22), (0, 25)), ("rect", (xf + 3, -25), (0, -22))], 20, +1)
+    c.feature("SlotBolts", "z", 0, [("circle", (0, sy * 15), 4.3) for sy in (1, -1)], 3, +1, cut=True)
+    c.feature("Inserts", "x", xf, [("circle", (sy * 17, zc), 4.0) for sy in (1, -1)], 3, +1, cut=True)
+    c.feature("WireFace", "x", xf, [("rectc", (0, zc), 14, 8)], 3, +1, cut=True)
+    c.feature("WireFloor", "z", 0, [("rectc", (xf + 12, 0), 10, 12)], 3, +1, cut=True)
+    c.frame("IF_Mount")
+    c.frame("IF_Carrier", (xf, 0, zc))
+    return c.finish()
+
+
+def p319_xt60carrier(sw):
+    """Local origin = flange front face (against the bracket) on the mating axis, x forward. Nose tube around the
+    male XT60 pointing back at the drawer; oversized holes let it float XT60_FLOAT_Y / _Z on the shoulder screws.
+    The male bottoms on a step at the back of its bore (mating load); epoxy or a cable tie holds it for pull-out."""
+    c = Cots(sw, "RV-319", "XT60Carrier", PR, "Floating XT60 carrier (male, robot side)", source="PRINT",
+             color=PETG, Material="PETG", DimSource="XT60_* in build_300_printed")
+    fy, fz = XT60_FLANGE
+    ny, nz = XT60_NOSE
+    c.feature("Flange", "x", 0, [("rect", (-fy / 2, -fz / 2), (fy / 2, fz / 2))], 3, -1)
+    c.feature("Nose", "x", -3, [("rect", (-ny / 2, -nz / 2), (ny / 2, nz / 2))], 22, -1)
+    by, bz = XT60_BODY[0] + 0.2, XT60_BODY[1] + 0.2
+    c.feature("Bore", "x", -25, [("rect", (-by / 2, -bz / 2), (by / 2, bz / 2))], 16, +1, cut=True)
+    c.feature("TailHole", "x", -9, [("rect", (-7, -3.25), (7, 3.25))], 9, +1, cut=True)
+    c.feature("FloatHoles", "x", 0, [("rectc", (sy * 17, 0), 3.2 + 2 * XT60_FLOAT_Y, 3.2 + 2 * XT60_FLOAT_Z)
+                                     for sy in (1, -1)], 3, -1, cut=True)
+    c.frame("IF_Mount")
+    c.frame("IF_Male", (-25, 0, 0))
+    return c.finish()
+
+
+def p320_xt60traycap(sw):
+    """Local origin = tray IF_End: inner end of the tray, on the centreline, on the floor; x forward. Base screwed
+    through the tray floor, a block holding the female XT60 (front face XT60_SEAT_X when shut) and a sleeve with a
+    funnel mouth that centres the carrier's nose."""
+    c = Cots(sw, "RV-320", "XT60TrayCap", PR, "Drawer XT60 cap with sleeve and funnel (female, battery side)",
+             source="PRINT", color=PETG, Material="PETG", DimSource="XT60_* in build_300_printed")
+    ax = XT60_AXIS_Z - (G["DRAWER_Z"] + G["SM_T"])
+    x0, x1 = XT60_SLEEVE_X
+    sy, sz = XT60_SLEEVE_MOUTH
+    by, bz = XT60_BORE
+    c.feature("Base", "z", 0, [("rect", (-26, -14), (x0, 14))], 3, +1)
+    c.feature("Block", "z", 0, [("rect", (-14, -sy / 2), (x0, sy / 2))], ax + sz / 2, +1)
+    c.feature("Sleeve", "x", x0, [("rect", (-sy / 2, ax - sz / 2), (sy / 2, ax + sz / 2))], x1 - x0, +1)
+    c.feature("SleeveBore", "x", x0, [("rect", (-by / 2, ax - bz / 2), (by / 2, ax + bz / 2))], x1 - x0, +1,
+              cut=True)
+    fy, fz, d = XT60_FUNNEL_HALF_Y, XT60_FUNNEL_HALF_Z, 3.0
+    c.feature("FunnelZ", "y", -by / 2, [("poly", [(x1 - d, ax + bz / 2), (x1, ax + bz / 2 + fz), (x1 + 0.5, ax + bz / 2 + fz),
+                                                   (x1 + 0.5, ax - bz / 2 - fz), (x1, ax - bz / 2 - fz),
+                                                   (x1 - d, ax - bz / 2)])], by, +1, cut=True)
+    c.feature("FunnelY", "z", ax - bz / 2, [("poly", [(x1 - d, by / 2), (x1, by / 2 + fy), (x1 + 0.5, by / 2 + fy),
+                                                       (x1 + 0.5, -by / 2 - fy), (x1, -by / 2 - fy),
+                                                       (x1 - d, -by / 2)])], bz, +1, cut=True)
+    ey, ez = XT60_BODY[0] + 0.2, XT60_BODY[1] + 0.2
+    c.feature("FemalePocket", "x", x0, [("rect", (-ey / 2, ax - ez / 2), (ey / 2, ax + ez / 2))], 4.0, -1, cut=True)
+    c.feature("TailSlot", "x", x0 - 4.0, [("rect", (-7, ax - 3.0), (7, ax + 3.0))], 4.5, -1,
+              cut=True)
+    c.feature("Screws", "z", 0, [("circle", (-20, s * 9), 3.4) for s in (1, -1)], 3, +1, cut=True)
+    c.frame("IF_Mount")
+    c.frame("IF_Female", (XT60_SEAT_X - 125.0, 0, ax))
+    return c.finish()
+
+
+# ---- power-board enclosure (RV-321 base + RV-322 lid) around the electrical team's RV-532 board -------------------
+# Fills the reserved PCB_L x PCB_W x PCB_H volume at IF_Power (local x fwd, y left, z up from the pan top).
+# The board interface (outline, M3 pattern, part heights) is RV532_BOARD in cots_data.py.
+from cots_data import RV532_BOARD as BRD  # noqa: E402
+
+ENC_WALL, ENC_FLOOR, ENC_LID = 2.5, 3.0, 3.0
+ENC_BASE_H = G["PCB_H"] - ENC_LID
+ENC_INNER = (G["PCB_L"] - 2 * ENC_WALL, G["PCB_W"] - 2 * ENC_WALL)
+STANDOFF_H, STANDOFF_D = 5.0, 7.0
+BOARD_HOLES = [(sx * BRD["holes_x"] / 2, sy * BRD["holes_y"] / 2) for sx in (1, -1) for sy in (1, -1)]
+ENC_FLOOR_SCREWS = [(sx * 30.0, sy * 53.5) for sx in (1, -1) for sy in (1, -1)]   # M4 down through the pan, nyloc
+NOTCH_FRONT, NOTCH_REAR = (40.0, 14.0), (30.0, 10.0)     # (width along y, depth from the wall top), open at the top
+LID_HOOK_T, LID_HOOK_L, LID_HOOK_W, LID_HOOK_LIP = 1.5, 16.0, 10.0, 0.8   # L 16: <= 1.2 % across layers
+LID_HOOK_X = 25.0                                        # hooks at x +-25 on both side walls
+LID_HOOK_LIP_LEN = 6.0                                   # lip length up the hook, from its tip
+
+
+def p321_powerbase(sw):
+    """Local origin = layout IF_Power (pan top, centre of the reserved power volume). Open box, 4 M3 heat-set standoffs
+    for the board, 4 M4 holes to the pan beside the board, harness notches open at the top of the front (battery,
+    dock, motor drivers) and rear (compute, E-stop) walls with cable-tie slots, inlet vents low in the side walls and
+    windows for the lid's snap hooks."""
+    c = Cots(sw, "RV-321", "PowerEnclosureBase", PR, "Power board enclosure base (snap lid, M3 standoffs, M4 to pan)",
+             source="PRINT", color=PETG, Material="PETG", link_globals=True,
+             DimSource="PCB_L x PCB_W envelope; board interface RV532_BOARD in cots_data.py")
+    ix, iy = ENC_INNER
+    hx, hy, H = ix / 2, iy / 2, ENC_BASE_H
+    c.feature("Box", "z", 0, [("rectc", (0, 0), G["PCB_L"], G["PCB_W"], {"w": Q("PCB_L"), "h": Q("PCB_W")})], H, +1)
+    c.feature("Cavity", "z", ENC_FLOOR, [("rectc", (0, 0), ix, iy)], H - ENC_FLOOR, +1, cut=True)
+    c.feature("Standoffs", "z", ENC_FLOOR, [("circle", p, STANDOFF_D) for p in BOARD_HOLES], STANDOFF_H, +1)
+    c.feature("Inserts_M3", "z", ENC_FLOOR + STANDOFF_H, [("circle", p, M3[0]) for p in BOARD_HOLES], M3[1], -1,
+              cut=True)
+    c.feature("PanScrews_M4", "z", 0, [("circle", p, 4.5) for p in ENC_FLOOR_SCREWS], ENC_FLOOR, +1, cut=True)
+    (fw, fd), (rw, rd) = NOTCH_FRONT, NOTCH_REAR
+    c.feature("NotchFront", "x", hx, [("rect", (-fw / 2, H - fd), (fw / 2, H))], ENC_WALL, +1, cut=True)
+    c.feature("NotchRear", "x", -hx, [("rect", (-rw / 2, H - rd), (rw / 2, H))], ENC_WALL, -1, cut=True)
+    c.feature("TieFront", "x", hx, [("rect", (s * (fw / 2 + 2) - 2, H - fd - 6), (s * (fw / 2 + 2) + 2, H - fd - 4))
+                                    for s in (1, -1)], ENC_WALL, +1, cut=True)
+    c.feature("TieRear", "x", -hx, [("rect", (s * (rw / 2 + 2) - 2, H - rd - 6), (s * (rw / 2 + 2) + 2, H - rd - 4))
+                                    for s in (1, -1)], ENC_WALL, -1, cut=True)
+    z0, z1 = H - LID_HOOK_L - 0.5, H - LID_HOOK_L + LID_HOOK_LIP_LEN + 0.5      # lip zone with the lid on
+    for s in (1, -1):
+        side = "L" if s > 0 else "R"
+        c.feature(f"HookWindows{side}", "y", s * hy,
+                  [("rect", (x - LID_HOOK_W / 2 - 0.5, z0), (x + LID_HOOK_W / 2 + 0.5, z1)) for x in (LID_HOOK_X, -LID_HOOK_X)],
+                  ENC_WALL, s, cut=True)
+        c.feature(f"Vents{side}", "y", s * hy, [("rect", (x - 1.5, ENC_FLOOR + 2), (x + 1.5, ENC_FLOOR + 12))
+                                                for x in (-36.0, -12.0, 12.0, 36.0)], ENC_WALL, s, cut=True)
+    c.frame("IF_Mount")
+    c.frame("IF_Lid", (0, 0, H))
+    c.frame("IF_Board", (0, 0, ENC_FLOOR + STANDOFF_H))
+    return c.finish()
+
+
+def p322_powerlid(sw):
+    """Local origin = lid underside centre (base IF_Lid). 3 mm plate with vent slots over the board and four snap hooks
+    that drop inside the side walls; their 30 deg lips click into the base windows and pull out with a firm lift, so
+    no tools are needed under the battery drawer."""
+    c = Cots(sw, "RV-322", "PowerEnclosureLid", PR, "Power board enclosure snap lid with vents", source="PRINT",
+             color=PETG, Material="PETG", link_globals=True, DimSource="PCB_L x PCB_W; LID_HOOK_* (1.2 % strain max, hooks bend across layers)")
+    c.feature("Plate", "z", 0, [("rectc", (0, 0), G["PCB_L"], G["PCB_W"], {"w": Q("PCB_L"), "h": Q("PCB_W")})],
+              ENC_LID, +1)
+    c.feature("Vents", "z", 0, [("rectc", (0, y), 50, 3) for y in range(-36, 37, 8)], ENC_LID, +1, cut=True)
+    y0 = ENC_INNER[1] / 2 - 0.2                                     # hook outer face, 0.2 mm inside the wall
+    run = LID_HOOK_LIP / math.tan(math.radians(30))
+    for s in (1, -1):
+        side = "L" if s > 0 else "R"
+        c.feature(f"Hooks{side}", "z", 0, [("rect", (x - LID_HOOK_W / 2, s * (y0 - LID_HOOK_T)), (x + LID_HOOK_W / 2, s * y0))
+                                           for x in (LID_HOOK_X, -LID_HOOK_X)], LID_HOOK_L, -1)
+        for i, x in enumerate((LID_HOOK_X, -LID_HOOK_X)):
+            zt = -LID_HOOK_L
+            lip = [(s * y0, zt), (s * (y0 + LID_HOOK_LIP), zt + run), (s * (y0 + LID_HOOK_LIP), zt + LID_HOOK_LIP_LEN - run),
+                   (s * y0, zt + LID_HOOK_LIP_LEN)]
+            c.feature(f"Lip{side}{i}", "x", x - LID_HOOK_W / 2, [("poly", lip)], LID_HOOK_W, +1)
     c.frame("IF_Mount")
     return c.finish()
 
@@ -408,7 +652,9 @@ def p316_drawerface(sw):
 PARTS = {"301": p301_head, "302": p302_bezel, "303": p303_wedge, "304": p304_pedestal, "305": p305_bumper,
          "306": p306_padholder, "307": p307_cliffmount, "308": p308_housing, "309": p309_carriage,
          "310": p310_riser, "311": p311_computetray, "312": p312_drivermount, "313": p313_skinside,
-         "314": p314_skinfront, "315": p315_skinrear, "316": p316_drawerface, "317": p317_switchbracket}
+         "314": p314_skinfront, "315": p315_skinrear, "316": p316_drawerface, "317": p317_switchbracket,
+         "318": p318_xt60bracket, "319": p319_xt60carrier, "320": p320_xt60traycap, "321": p321_powerbase,
+         "322": p322_powerlid}
 
 if __name__ == "__main__":
     sw = app()

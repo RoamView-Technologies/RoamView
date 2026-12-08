@@ -2,7 +2,7 @@
 
 Writes Drawings/RV-100_BOM.csv (one row per unique part, quantity counted over the whole tree) with the
 Source split: PURCHASED (COTS), MANUFACTURED (PRINT / SHEET / WELD), RESERVED (ENVELOPE: to buy or design),
-and HARDWARE (estimated, not modelled).
+and HARDWARE (estimated, not modelled). `python bom.py 600` does the same for the charging dock (RV-600_BOM.csv).
 """
 import collections
 import csv
@@ -13,14 +13,14 @@ sys.path.insert(0, os.path.dirname(__file__))
 from bom_purpose import PURPOSE  # noqa: E402
 from rv_sw import K, ROOT, app, cast  # noqa: E402
 
-TOP = os.path.join(ROOT, "Assemblies", "RV-100_RoamView.SLDASM")
+TOPS = {"100": "RV-100_RoamView", "600": "RV-600_ChargingDock"}
 GROUP = {"COTS": "PURCHASED", "PRINT": "MANUFACTURED - 3D print", "SHEET": "MANUFACTURED - sheet metal",
          "WELD": "MANUFACTURED - weldment", "ENVELOPE": "RESERVED (buy / design)"}
 
 # hardware not modelled (estimate from the design; confirm at assembly)
 HARDWARE = [
     ("HW-01", "Heat-set insert M2.5 (Pi 5 x4, LiDAR x3)", 7),
-    ("HW-02", "Heat-set insert M3 (OAK wedge x2, driver x4, charge pads x2)", 8),
+    ("HW-02", "Heat-set insert M3 (OAK wedge x2, driver x4, charge pad bracket x4, power enclosure standoffs x4)", 14),
     ("HW-03", "Heat-set insert M4 (ESP32 board x4, rear caster riser x4)", 8),
     ("HW-04", "2020 inside corner bracket + M4 T-nut set (frame joints)", 24),
     ("HW-05", "M4 x 8 SHCS + M4 slot-6 T-nut (pan, deck, skins, guides, brackets, caster blocks)", 90),
@@ -34,13 +34,32 @@ HARDWARE = [
     ("HW-13", "M2 x 10 screw + washer + nut (bumper switches to their slotted brackets, 2 each)", 4),
     ("HW-20", "M4 x 8 SHCS + M4 slot-6 T-nut (bumper switch brackets through the front skin)", 2),
     ("HW-21", "Bumper float: 2 x shoulder bolt d5, 4 mm travel, + 2 light return springs (guide pins at +-150)", 2),
-    ("HW-14", "Neodymium magnet d6 x 3 (dock detect)", 1),
-    ("HW-15", "XT60 panel-mount female + bracket (drawer blind mate) - bracket TBD", 1),
+    ("HW-14", "Neodymium bar magnet 30 x 10 x 5 N52, glued in RV-306 behind the pad gap (dock detect)", 1),
+    ("HW-24", "M3 x 6 low-head button screw ISO 7380, stainless (charge pad side flanges, 2 per pad)", 4),
+    ("HW-25", "M4 x 12 SHCS + M4 slot-6 T-nut (charge pad bracket through the front skin into the MidCross)", 2),
+    ("HW-27", "M4 x 10 button head + M4 nyloc nut (power enclosure base through the floor pan)", 4),
+    ("HW-28", "M3 x 6 SHCS (power board onto the enclosure standoffs)", 4),
+    ("HW-26", "Silicone wire 18 AWG red + black, ~0.4 m each, soldered to the pad backs", 1),
+    ("HW-15", "XT60 mount hardware: 2x M3 shoulder screw + 2x M3 heat-set insert (RV-319 float), "
+              "2x M4 x 8 + T-nut (RV-318), 2x M3 x 8 + nut (RV-320 through the tray floor)", 1),
     ("HW-16", "Cable grommet d25 / d16 (deck ports)", 3),
-    ("HW-17", "Addressable LED strip, ~260 mm (status light slot)", 1),
-    ("HW-18", "Drawer latch / magnetic catch (validation recommendation)", 1),
-    ("HW-22", "XT60 male plug soldered to the battery's 6 in 16 AWG leads (pack ships with bare leads)", 1),
     ("HW-23", "Battery hold-down: hook-and-loop strap + foam blocks (76 mm pack in the 280 mm tray)", 1),
+]
+
+# charging dock hardware not modelled
+DOCK_HARDWARE = [
+    ("DH-01", "Mascot 3546135000 Li-ion charger, 3 cells, 12.6 V 2.2 A CC/CV, 90-264 VAC, with mains lead", 1),
+    ("DH-02", "Heat-set insert M4 (housing floor)", 4),
+    ("DH-03", "Heat-set insert M3 (housing back cover)", 4),
+    ("DH-04", "M4 x 10 countersunk screw (base plate to housing, from below, flush with the floor face)", 4),
+    ("DH-05", "M4 x 10 SHCS + washer + nyloc nut (tag upright foot to base plate)", 4),
+    ("DH-06", "M3 x 8 SHCS (back cover to housing)", 4),
+    ("DH-07", "Floor anchors: 4 x countersunk screw + plug to suit the floor, or 4 x VHB pads 25 x 25", 1),
+    ("DH-08", "Cable grommet d10 (charger lead) and 2 x d6 (pole wires back into the bay)", 3),
+    ("DH-09", "Silicone wire 18 AWG red + black, ~0.3 m each (pole PCBs to the bay)", 1),
+    ("DH-10", "Magnet sensor for the robot magnet (reed or Hall): chosen in the electronics design", 1),
+    ("DH-11", "5 mm LED + panel clip (power, charging): chosen in the electronics design", 2),
+    ("DH-12", "Dock controller PCB / perfboard in the bay (power switch, sensing): electronics design", 1),
 ]
 
 
@@ -58,11 +77,16 @@ def props(doc):
     return out
 
 
-def main():
+def main(which="100"):
+    name = TOPS[which]
+    hardware = HARDWARE if which == "100" else DOCK_HARDWARE
     sw = app()
-    res = sw.OpenDoc6(TOP, K.swDocASSEMBLY, K.swOpenDocOptions_Silent, "", 0, 0)
+    res = sw.OpenDoc6(os.path.join(ROOT, "Assemblies", f"{name}.SLDASM"), K.swDocASSEMBLY, K.swOpenDocOptions_Silent,
+                      "", 0, 0)
     doc = cast(res[0] if isinstance(res, tuple) else res, "IModelDoc2")
     count, info = collections.Counter(), {}
+    # a fresh SolidWorks may open the tree lightweight, and a lightweight component has no model doc to read
+    cast(doc, "IAssemblyDoc").ResolveAllLightWeightComponents(False)
     for c in cast(doc, "IAssemblyDoc").GetComponents(False) or []:
         c = cast(c, "IComponent2")
         md = c.GetModelDoc2()
@@ -86,8 +110,8 @@ def main():
                      p["DimSource"]])
     rows.sort(key=lambda r: (r[0], r[1]))
     rows += [["HARDWARE (estimate, not modelled)", pn, "", desc, PURPOSE.get(pn, ""), q, "", "", "", "", "", "estimate"]
-             for pn, desc, q in HARDWARE]
-    out = os.path.join(ROOT, "Drawings", "RV-100_BOM.csv")
+             for pn, desc, q in hardware]
+    out = os.path.join(ROOT, "Drawings", f"{name.split('_')[0]}_BOM.csv")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
@@ -113,4 +137,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1] if len(sys.argv) > 1 else "100")
