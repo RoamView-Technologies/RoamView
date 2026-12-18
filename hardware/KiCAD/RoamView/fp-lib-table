@@ -1,4 +1,0 @@
-(fp_lib_table
-  (version 7)
-  (lib (name "RoamView")(type "KiCad")(uri "${KIPRJMOD}/RoamView.pretty")(options "")(descr "RoamView project footprints"))
-)
