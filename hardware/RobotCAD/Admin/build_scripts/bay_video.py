@@ -3,7 +3,7 @@
     python bay_video.py              # writes Simulation/Bay/RV-100_bay_tour.mp4
     python bay_video.py --stills     # also saves one PNG per step
 
-Needs numpy, trimesh, pyvista and imageio-ffmpeg (the %LOCALAPPDATA%\\rvcv venv has them).
+Run it with the Admin\\.venv Python (requirements.txt), or through rebuild.py.
 Geometry is the per-component STLs that export_fov_stl.py writes (Simulation/FOV/parts), in the CAD's
 assembly frame, so every part sits exactly where the CAD puts it. Motions shown (drawer stroke, spring
 travel, deck lift) are for illustration; the drawer and spring strokes match the globals.
@@ -21,6 +21,7 @@ import trimesh
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from export_urdf import ROOT, STL_DIR, SW_TO_ROS, parse_name, read_globals  # noqa: E402
+from rvbuild.video import Chunk, encoder_name, movie_kwargs  # noqa: E402
 
 FPS = 30
 G = read_globals()
@@ -95,10 +96,10 @@ def steps():
              "printed tray under the battery, near the middle of the robot.",
              t=4.5, cam=((-0.05, 0, 0.05), 0.70, 52, -150, -135), hl={"RV-521", "RV-522", "RV-311"},
              labels=[("RV-521", "Raspberry Pi 5"), ("RV-522", "ESP32 board")], open=1, drawer=(None, None, None)),
-        dict(title="Power PCB (RV-532, to be designed)", text="Reserved 95 x 120 x 40 mm envelope: E-stop relay, "
-             "3x INA260 current sensors, 2x 5 V buck, ideal diodes, bulk capacitor.",
-             t=4.5, cam=((0.03, 0, 0.05), 0.75, 48, -70, -55), hl={"RV-532"},
-             labels=[("RV-532", "power PCB envelope")], open=1, drawer=(None, None, 3.3)),
+        dict(title="Power bay (RV-155)", text="Printed enclosure with a snap lid holds the power board. The electrical "
+             "team designs the board to its outline, M3 hole pattern and part heights.",
+             t=4.5, cam=((0.03, 0, 0.05), 0.75, 48, -70, -55), hl={"RV-321", "RV-322", "RV-532"},
+             labels=[("RV-321", "power enclosure")], open=1, drawer=(None, None, 3.3)),
         dict(title="Motor driver (RV-160)", text="DFRobot DFR0601 dual driver, 12 A per channel, on a printed mount "
              "close to the left motor so the high-current wires stay short.",
              t=4.0, cam=((0.08, 0.08, 0.06), 0.75, 42, 20, 35), hl={"RV-531", "RV-312"},
@@ -118,7 +119,7 @@ def steps():
              labels=[("RV-513", "cliff sensors"), ("RV-553", "bump switches"), ("RV-435", "charge pads")], open=1),
         dict(title="The whole bay", text="Heavy parts sit low: battery, motors and electronics are all under the deck.",
              t=5.0, cam=((0, 0, 0.10), 1.25, 45, -110, -60), hl=None,
-             labels=[("RV-541", "battery"), ("RV-531", "motor driver"), ("RV-532", "power PCB"),
+             labels=[("RV-541", "battery"), ("RV-531", "motor driver"), ("RV-321", "power enclosure"),
                      ("RV-501", "gearmotor"), ("RV-554", "front caster")], open=1),
         dict(title="Closing up", text="Deck, skins and bumper go back on.", t=4.0,
              cam=((0, 0, 0.22), 1.75, 24, -60, -40), hl=None, labels=[], open=0),
@@ -130,6 +131,7 @@ def main():
     ap.add_argument("--out", default=os.path.join(ROOT, "Simulation", "Bay", "RV-100_bay_tour.mp4"))
     ap.add_argument("--stills", action="store_true")
     ap.add_argument("--size", default="1920x1080")
+    ap.add_argument("--chunk", default=None, help="I/K: render only the I-th of K equal frame ranges (rebuild.py)")
     a = ap.parse_args()
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     W, H = (int(v) for v in a.size.split("x"))
@@ -188,7 +190,9 @@ def main():
     cam = pl.camera
 
     # ---- render
-    pl.open_movie(a.out, framerate=FPS, quality=8, macro_block_size=8)
+    chunk = Chunk.parse(a.chunk, sum(int(st["t"] * FPS) for st in S))
+    pl.open_movie(a.out, framerate=FPS, macro_block_size=8, **movie_kwargs())
+    print("encoder:", encoder_name(), flush=True)
     open_state, drawer_x, prev_cam, wheel = 0.0, 0.0, None, 0.0
     spring_top = max(p["mesh"].bounds[5] for p in parts if p["pn"] == "RV-554")
     spring_len = spring_top - min(p["mesh"].bounds[4] for p in parts if p["pn"] == "RV-554")
@@ -266,9 +270,10 @@ def main():
                 foc = start_cam[1] * (1 - k) + foc * k
             cam.position, cam.focal_point, cam.up = pos, foc, (0, 0, 1)
             cam.clipping_range = (0.01, 20)
-            pl.write_frame()
+            if chunk.want(total):
+                pl.write_frame()
             total += 1
-            if a.stills and f == int(n * 0.7):
+            if a.stills and chunk.want(total - 1) and f == int(n * 0.7):
                 pl.screenshot(os.path.splitext(a.out)[0] + f"_step{i + 1:02d}.png")
         prev_cam = (np.array(cam.position), np.array(cam.focal_point))
     pl.close()

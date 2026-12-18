@@ -14,6 +14,7 @@ import traceback
 sys.path.insert(0, os.path.dirname(__file__))
 from cots import Cots  # noqa: E402
 from rv_sw import ROOT, app, read_globals  # noqa: E402
+from cots_data import RV554_SPRING, XT60  # noqa: E402
 
 G = read_globals()
 
@@ -213,16 +214,21 @@ def p531_driver(sw):
 
 
 def p532_pcb_env(sw):
-    """Reserved volume for the future power PCB in its protective case. Size follows the PCB_* globals."""
+    """The power board's mechanical interface, for the electrical team: the largest allowed board (RV532_BOARD) with
+    its 4 M3 holes, plus the keep-in volume its top-side parts may fill. Local origin = board underside centre, which
+    sits on the RV-321 enclosure standoffs (IF_Board). The circuit itself is the electrical team's design."""
+    from cots_data import RV532_BOARD as B
     c = Cots(sw, "RV-532", "PowerPCB_Envelope", r"COTS\Electronics",
-             "Power/battery/protection PCB in case - RESERVED ENVELOPE (PCB to be designed)",
-             source="ENVELOPE", color=(0.48, 0.31, 0.69), transparency=0.4, link_globals=True,
-             Mass_g="150", DimSource="globals PCB_L x PCB_W x PCB_H",
-             Contents="K1 CB1AF relay, K2 relay + RC receiver, 3x INA260, 2x 5V buck, 3x ideal diode, 4700uF")
-    from rv_sw import read_globals
-    G = read_globals()
-    c.feature("Envelope", "z", 0, [("rectc", (0, 0), G["PCB_L"], G["PCB_W"], {"w": Q("PCB_L"), "h": Q("PCB_W")})],
-              G["PCB_H"], +1, depth_expr=Q("PCB_H"))
+             "Power PCB keep-in (board by the electrical team): max outline, M3 holes, top-side part height",
+             source="ENVELOPE", color=(0.48, 0.31, 0.69), transparency=0.4, Mass_g=str(B["mass_g"]),
+             DimSource=f"cots_data RV532_BOARD: {B['max_x']:.0f} x {B['max_y']:.0f} x {B['t']}, M3 on "
+                       f"{B['holes_x']:.0f} x {B['holes_y']:.0f}, parts <= {B['top_max']:.0f} above / "
+                       f"{B['bottom_max']:.0f} below")
+    c.feature("Board", "z", 0, [("rectc", (0, 0), B["max_x"], B["max_y"])], B["t"], +1)
+    c.feature("Holes_M3", "z", 0, [("circle", (sx * B["holes_x"] / 2, sy * B["holes_y"] / 2), B["hole_d"])
+                                   for sx in (1, -1) for sy in (1, -1)], B["t"], +1, cut=True)
+    c.feature("TopKeepIn", "z", B["t"], [("rectc", (0, 0), B["max_x"], B["max_y"])],
+              B["top_max"], +1)
     c.frame("IF_Mount")
     return c.finish()
 
@@ -233,13 +239,16 @@ def p541_battery(sw):
     Seller listing: 76 x 64 x 38 mm, 290 g. Modelled with the cell axes along x (L 76). The XT60 is the plug the
     team crimps onto the leads; it sits at the front (blind-mate end). Size follows the BAT_* globals."""
     from rv_sw import read_globals
+    from cots_data import RV541_PACK as B
     G = read_globals()
     c = Cots(sw, "RV-541", "Battery3S2P_5200mAh", r"COTS\Electronics",
-             "Li-ion pack 11.1 V 5200 mAh 56 Wh, 3S2P LG ICR18650-B4, PCB + polyswitch 7 A, 16 AWG leads",
-             color=(0.18, 0.43, 0.33), transparency=0.25, link_globals=True, Mass_g="290",
+             f"Li-ion pack {B['v_nom']} V {B['capacity_ah'] * 1000:.0f} mAh {B['energy_wh']} Wh, "
+             f"{B['cells_s']}S{B['cells_p']}P LG ICR18650-B4, PCB + polyswitch {B['i_max_a']:g} A, 16 AWG leads",
+             color=(0.18, 0.43, 0.33), transparency=0.25, link_globals=True, Mass_g=f"{B['mass_kg'] * 1000:.0f}",
              Vendor="Only Batteries (Best Buy 14772851)", VendorPN="23148",
-             Electrical="10.8/11.1 V working, 12.6 V peak, 8.25 V PCB cut-off; 5.2 Ah; 56 Wh; 7 A max discharge "
-                        "(PCB limited); 5.2 A max charge",
+             Electrical=f"10.8/{B['v_nom']} V working, {B['v_max']} V peak, {B['v_cutoff']} V PCB cut-off; "
+                        f"{B['capacity_ah']} Ah; {B['energy_wh']} Wh; {B['i_max_a']:g} A max discharge "
+                        f"(PCB limited); {B['i_charge_a']} A max charge",
              DimSource="seller listing (bestbuy.ca 14772851): 3 x 2.5 x 1.5 in (76 x 64 x 38 mm), 10.2 oz (290 g); "
                        "XT60 15.8x8.2x16 added by the team; cell orientation APPROX until the pack is measured")
     c.feature("Pack", "z", 0, [("rectc", (0, 0), G["BAT_L"], G["BAT_W"], {"w": Q("BAT_L"), "h": Q("BAT_W")})],
@@ -301,18 +310,49 @@ def p552_display(sw):
 
 
 def p554_caster_spring(sw):
-    """Lee Spring LC 032E 05 S, stainless, squared and ground ends. Modelled at its installed length SPRING_L
+    """Lee Spring LC 026EE 10S, stainless, squared and ground ends. Modelled at its installed length SPRING_L
     (carriage top to the bottom of the housing seat at rest) with the datasheet coil count; the ground end flats
     are not modelled. Origin = bottom end (on the carriage), +z up into the housing seat."""
     d, wire, L = G["SPRING_OD"] - G["SPRING_WIRE"], G["SPRING_WIRE"], G["SPRING_L"]
-    c = Cots(sw, "RV-554", "Spring_LeeSpring_LC032E05S", r"COTS\Hardware",
-             "Lee Spring LC 032E 05 S compression spring, 302 stainless (front caster, used x2)", color=SILVER,
-             Vendor="Lee Spring", VendorPN="LC 032E 05 S", Mass_g="0.5",
-             DimSource="leespring.com datasheet: OD 9.14, wire 0.81, free length 19.05, rate 1.751 N/mm, solid 4.7, "
-                       "max load 23.34 N, 5.71 total coils; modelled at installed length")
-    c.coil("Coil", d, wire, L, 5.71)
+    c = Cots(sw, "RV-554", "Spring_LeeSpring_LC026EE10S", r"COTS\Hardware",
+             "Lee Spring LC 026EE 10S compression spring, 302 stainless (front caster, used x2)", color=SILVER,
+             Vendor="Lee Spring", VendorPN="LC 026EE 10S", Mass_g="0.6",
+             DimSource="leespring.com datasheet: OD 9.53, wire 0.66, free length 28.58, rate 0.38 N/mm, solid 5.57, "
+                       f"max load {RV554_SPRING['max_load_n']} N at solid, {RV554_SPRING['total_coils']} total coils; "
+                       "modelled at installed length")
+    c.coil("Coil", d, wire, L, RV554_SPRING["total_coils"])
     c.frame("IF_Mount")
     c.frame("IF_Top", (0, 0, L))
+    return c.finish()
+
+
+def p542_xt60_female(sw):
+    """Amass XT60-F (yellow), on the battery leads. Origin = front (mating) face on the axis; body runs back (-x):
+    8 mm nose that enters the male shell, then the 8.1 x 15.5 body, then the solder tail."""
+    d = XT60
+    c = Cots(sw, "RV-542", "XT60_Female", r"COTS\Electronics", "Amass XT60-F connector, battery side (female)",
+             color=(0.95, 0.75, 0.1), Vendor="Amass", VendorPN="XT60-F", Mass_g="4",
+             DimSource="Amass XT60-F/M drawing V1.2: 8.1 x 15.5, 20.2 long; nose length = assumed 8 mm engagement")
+    c.feature("Nose", "x", 0, [("rectc", (0, 0), d["w"] - 2.0, d["h"] - 2.0)], d["engage"], -1)
+    c.feature("Body", "x", -d["engage"], [("rectc", (0, 0), d["w"], d["h"])], d["f_len"] - d["engage"] - d["tail"], -1)
+    c.feature("Tail", "x", -(d["f_len"] - d["tail"]), [("rectc", (0, 0), 13.0, 5.0)], d["tail"], -1)
+    c.feature("Sockets", "x", 0, [("circle", (s * 3.6, 0), 3.6) for s in (1, -1)], 6.0, -1, cut=True)
+    c.frame("IF_Mount")
+    return c.finish()
+
+
+def p543_xt60_male(sw):
+    """Amass XT60-M (yellow), on the robot side. Origin = shell mouth on the axis; body runs forward (+x): 16 mm
+    shell with the cavity the female nose enters, two pins, then the solder tail."""
+    d = XT60
+    c = Cots(sw, "RV-543", "XT60_Male", r"COTS\Electronics", "Amass XT60-M connector, robot side (male)",
+             color=(0.95, 0.75, 0.1), Vendor="Amass", VendorPN="XT60-M", Mass_g="4",
+             DimSource="Amass XT60-F/M drawing V1.2: 8.1 x 15.5, 20.5 long, 16 mm shell; cavity depth = engagement")
+    c.feature("Shell", "x", 0, [("rectc", (0, 0), d["w"], d["h"])], d["shell"], +1)
+    c.feature("Cavity", "x", 0, [("rectc", (0, 0), d["w"] - 1.8, d["h"] - 1.8)], d["engage"], +1, cut=True)
+    c.feature("Pins", "x", d["engage"], [("circle", (s * 3.6, 0), 3.4) for s in (1, -1)], d["engage"] - 2.0, -1)
+    c.feature("Tail", "x", d["shell"], [("rectc", (0, 0), 13.0, 5.0)], d["m_len"] - d["shell"], +1)
+    c.frame("IF_Mount")
     return c.finish()
 
 
@@ -320,7 +360,7 @@ PARTS = {"501": p501_motor, "502": p502_hub, "503": p503_wheel, "504": p504_cast
          "512": p512_lidar, "513": p513_tof, "514": p514_yadapter, "521": p521_pi5, "522": p522_esp32,
          "531": p531_driver, "532": p532_pcb_env, "541": p541_battery, "551": p551_estop,
          "552": p552_display, "553": p553_bumper_switch,
-         "554": p554_caster_spring}
+         "554": p554_caster_spring, "542": p542_xt60_female, "543": p543_xt60_male}
 
 
 def main():

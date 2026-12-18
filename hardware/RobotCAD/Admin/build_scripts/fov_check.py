@@ -1,6 +1,6 @@
 """3D sensor field-of-view / self-occlusion check (ray tracing against the as-built RV-100 meshes).
 
-Run with the scratch venv (trimesh, matplotlib):  python fov_check.py
+Run it with the Admin\\.venv Python, or through rebuild.py:  python fov_check.py
 Inputs : Simulation/FOV/parts/*.STL (one per component, assembly frame), RV_globals.txt
 Outputs: Simulation/FOV/fov_report.txt + PNG plots
 SolidWorks frame X = ROS y, Y = ROS z, Z = ROS x (mm); everything below is in ROS (x fwd, y left, z up).
@@ -8,7 +8,7 @@ SolidWorks frame X = ROS y, Y = ROS z, Z = ROS x (mm); everything below is in RO
 import glob
 import math
 import os
-import re
+import sys
 
 import matplotlib
 import numpy as np
@@ -18,28 +18,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, HERE)
+from globals_file import ROOT, read_globals  # noqa: E402
+
 OUT = os.path.join(ROOT, "Simulation", "FOV")
-
-
-def read_globals():
-    pend = {}
-    for line in open(os.path.join(ROOT, "Admin", "RV_globals.txt"), encoding="utf-8"):
-        if "=" in line:
-            n, e = line.split("=", 1)
-            pend[n.strip().strip('"')] = e.strip()
-    vals = {}
-    while pend:
-        for n, e in list(pend.items()):
-            refs = re.findall(r'"([^"]+)"', e)
-            if all(r in vals for r in refs):
-                for r in sorted(refs, key=len, reverse=True):
-                    e = e.replace(f'"{r}"', repr(vals[r]))
-                vals[n] = float(eval(e, {"__builtins__": {}, "abs": abs}))
-                del pend[n]
-    return vals
-
-
 G = read_globals()
 
 
@@ -133,8 +115,9 @@ lines.append("")
 # ------------------------------------------------------------------ OAK-D Pro W
 tilt = math.radians(G["OAK_TILT"])
 lens = np.array([G["LENS_X"] - 0.1, 0.0, G["LENS_Z"] - 2.0])           # as-built (tilt pivots the lens ~2 mm down)
-cams = {"mono L (depth)": (np.array([0, 37.5, 0]), 127.0, 79.5), "mono R (depth)": (np.array([0, -37.5, 0]), 127.0, 79.5),
-        "RGB": (np.array([0, 0, 0]), 95.0, 72.0)}
+VD, VR = G["OAK_VFOV_DEPTH"], G["OAK_VFOV_RGB"]
+cams = {"mono L (depth)": (np.array([0, 37.5, 0]), 127.0, VD), "mono R (depth)": (np.array([0, -37.5, 0]), 127.0, VD),
+        "RGB": (np.array([0, 0, 0]), 95.0, VR)}
 fig, axs = plt.subplots(1, 3, figsize=(15, 4.2))
 floor_min = {}
 for (name, (off, hf, vf)), ax in zip(cams.items(), axs):

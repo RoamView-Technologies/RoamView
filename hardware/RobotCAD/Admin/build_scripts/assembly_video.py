@@ -8,8 +8,8 @@ The build order, offsets and cameras come from STEPS in assembly_guide.py, so th
 always show the same thing. Parts fly in from where the guide draws them; sub-assemblies built "on the bench"
 come together at their staging position first, then go in as one unit.
 
-Geometry is the per-component STLs from export_fov_stl.py. Needs the %LOCALAPPDATA%\\rvcv venv (numpy, trimesh,
-pyvista, pillow, imageio-ffmpeg).
+Geometry is the per-component STLs from export_fov_stl.py. Run it with the Admin\\.venv
+Python (requirements.txt), or through rebuild.py.
 """
 import argparse
 import math
@@ -24,6 +24,7 @@ from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from assembly_guide import ARROW, METAL, OUT, STEPS, cam_at, font, load_parts, sel  # noqa: E402
+from rvbuild.video import Chunk, encoder_name, movie_kwargs  # noqa: E402
 
 SHORT = {   # one line under each step title
     "Frame": "2020 extrusion and 24 corner brackets. Load the T-nuts now.",
@@ -270,6 +271,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", default=os.path.join(OUT, "RV-100_assembly.mp4"))
     ap.add_argument("--draft", action="store_true", help="960x540 at 15 fps")
+    ap.add_argument("--chunk", default=None, help="I/K: render only the I-th of K equal frame ranges (rebuild.py)")
     ap.add_argument("--test", nargs="*", type=float, help="write stills at these times (s) instead of the video")
     a = ap.parse_args()
     size, fps = ((960, 540), 15) if a.draft else ((1920, 1080), 30)
@@ -371,10 +373,12 @@ def main():
         pl.close()
         return
 
-    w = imageio.get_writer(a.out, fps=fps, codec="libx264", quality=8, macro_block_size=8,
-                           ffmpeg_params=["-pix_fmt", "yuv420p", "-movflags", "+faststart"])
+    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+    w = imageio.get_writer(a.out, fps=fps, macro_block_size=8, **movie_kwargs())
+    print("encoder:", encoder_name(), flush=True)
     n = int(total * fps)
-    for i in range(n):
+    chunk = Chunk.parse(a.chunk, n)
+    for i in range(chunk.lo, chunk.hi):
         w.append_data(np.asarray(frame(i / fps)))
         if i % (fps * 10) == 0:
             print(f"{i / fps:6.1f} s / {total:.1f} s", flush=True)

@@ -3,7 +3,7 @@
     python export_urdf.py              # uses the component STLs that export_fov_stl.py wrote
     python export_urdf.py --export     # re-export those STLs from SolidWorks first
 
-Needs numpy, trimesh and pyvista (the %LOCALAPPDATA%\\rvcv venv has them). SolidWorks is only needed with --export.
+Run it with the Admin\\.venv Python (requirements.txt). SolidWorks is only needed with --export.
 
 Inputs (all from RobotCAD):
     Simulation/FOV/parts/*.STL   one STL per component, RV-100 assembly frame, mm
@@ -18,7 +18,7 @@ base_link sits on the axle line. SolidWorks X (left), Y (up), Z (forward) become
 Each link's mass is the sum of its BOM part masses; its centre of mass and inertia come from the part
 meshes (bounding boxes for meshes that are not closed solids), scaled to those masses.
 Casters are frictionless spheres. The front one rides on a prismatic joint sprung by the two Lee Spring
-LC 032E 05 S springs, with the preload and 10 mm travel taken from the SPRING_* globals.
+LC 026EE 10S springs, with the preload and 10 mm travel taken from the SPRING_* globals.
 """
 import argparse
 import csv
@@ -33,6 +33,9 @@ import xml.etree.ElementTree as ET
 import numpy as np
 import pyvista as pv
 import trimesh
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from globals_file import read_globals  # noqa: E402,F401 - the video scripts import it from here
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))                      # RobotCAD
@@ -55,24 +58,6 @@ TPU = ("tpu", (0.12, 0.12, 0.12, 1))          # the bumper
 
 
 # ----------------------------------------------------------------------------------------------------- inputs
-def read_globals(path=GLOBALS):
-    """Same rules as rv_sw.read_globals, without importing SolidWorks: a global may use any other global."""
-    pending = {}
-    for line in open(path, encoding="utf-8"):
-        if "=" in line:
-            name, expr = line.split("=", 1)
-            pending[name.strip().strip('"')] = expr.strip()
-    vals = {}
-    while pending:
-        done = [n for n, e in pending.items() if all(r in vals for r in re.findall(r'"([^"]+)"', e))]
-        if not done:
-            raise ValueError(f"globals that cannot be solved: {sorted(pending)}")
-        for n in done:
-            e = re.sub(r'"([^"]+)"', lambda m: repr(vals[m.group(1)]), pending.pop(n))
-            vals[n] = float(eval(e, {"__builtins__": {}}, vars(math)))
-    return vals
-
-
 def read_bom(path=BOM):
     """PartNo -> (unit mass kg, BOM group)."""
     out = {}

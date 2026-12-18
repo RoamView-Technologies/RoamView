@@ -13,7 +13,9 @@ import traceback
 
 sys.path.insert(0, os.path.dirname(__file__))
 from asm import Asm  # noqa: E402
-from rv_sw import K, app, cast  # noqa: E402
+from rv_sw import K, app, cast, read_globals  # noqa: E402
+
+G = read_globals()
 
 A = "Assemblies"
 COTS, SM, WELD, PR = "COTS", r"SheetMetal_Weldments\SheetMetal", r"SheetMetal_Weldments\Weldments", \
@@ -49,8 +51,19 @@ P = {
     "skinrear": rf"{PR}\RV-315_SkinRear.SLDPRT", "face": rf"{PR}\RV-316_DrawerFace.SLDPRT",
     "swbracket": rf"{PR}\RV-317_BumperSwitchBracket.SLDPRT",
     "bswitch": rf"{COTS}\Electronics\RV-553_Microswitch_D2F-01L-D.SLDPRT",
-    "spring": rf"{COTS}\Hardware\RV-554_Spring_LeeSpring_LC032E05S.SLDPRT",
-    "layout": r"Layout\RV-000_MasterLayout.SLDPRT", "dock": r"Layout\RV-001_ReferenceDock.SLDPRT",
+    "spring": rf"{COTS}\Hardware\RV-554_Spring_LeeSpring_LC026EE10S.SLDPRT",
+    "xt60f": rf"{COTS}\Electronics\RV-542_XT60_Female.SLDPRT",
+    "xt60m": rf"{COTS}\Electronics\RV-543_XT60_Male.SLDPRT",
+    "xt60bracket": rf"{PR}\RV-318_XT60Bracket.SLDPRT", "xt60carrier": rf"{PR}\RV-319_XT60Carrier.SLDPRT",
+    "xt60cap": rf"{PR}\RV-320_XT60TrayCap.SLDPRT",
+    "pencbase": rf"{PR}\RV-321_PowerEnclosureBase.SLDPRT", "penclid": rf"{PR}\RV-322_PowerEnclosureLid.SLDPRT",
+    "layout": r"Layout\RV-000_MasterLayout.SLDPRT",
+    "dplate": r"Dock\RV-601_DockBasePlate.SLDPRT", "dhousing": r"Dock\RV-602_DockHousing.SLDPRT",
+    "dcarrier": r"Dock\RV-603_PoleCarrier.SLDPRT", "dupright": r"Dock\RV-604_TagUpright.SLDPRT",
+    "dcover": r"Dock\RV-605_DockBackCover.SLDPRT", "dtag": r"Dock\RV-606_AprilTag_36h11_id0.SLDPRT",
+    "dpin": rf"{COTS}\Electronics\RV-611_Pin_MillMax_0845.SLDPRT",
+    "dpcb": rf"{COTS}\Electronics\RV-612_DockPolePCB.SLDPRT",
+    "dspring": rf"{COTS}\Hardware\RV-613_DockSpring_LP018E06S316.SLDPRT",
 }
 
 
@@ -103,7 +116,8 @@ def a120_casterF(sw):
     c["carriage"] = a.insert(P["carriage"])
     a.plane_mate(c["carriage"], "Right Plane", c["housing"], "Right Plane", name="M_carriage_y")
     a.plane_mate(c["carriage"], "Front Plane", c["housing"], "Front Plane", name="M_carriage_x")
-    a.limit_mate(c["carriage"], "Top Plane", c["housing"], "Top Plane", 0, 10, 0, name="M_spring_travel")
+    a.limit_mate(c["carriage"], "Top Plane", c["housing"], "Top Plane", 0, G["SPRING_L"] - G["SPRING_SEAT"], 0,
+                 name="M_spring_travel")
     for side in ("L", "R"):                       # rigid at installed length, hung from the housing seats
         c[f"spring{side}"] = a.insert(P["spring"])
         a.cs_mate(c[f"spring{side}"], "IF_Top", c["housing"], f"IF_Spring{side}", name=f"M_spring{side}")
@@ -132,9 +146,17 @@ def simple(sw, name, pn, desc, base, children, checks=()):
 
 
 def a130_drawer(sw):
-    return simple(sw, "RV-130_BatteryDrawer", "RV-130", "Battery drawer (tray + pack + face)", "tray",
-                  [("battery", "IF_Mount", "tray", "IF_Battery"), ("face", "IF_Mount", "tray", "IF_Face")],
+    return simple(sw, "RV-130_BatteryDrawer", "RV-130", "Battery drawer (tray + pack + face + XT60 cap)", "tray",
+                  [("battery", "IF_Mount", "tray", "IF_Battery"), ("face", "IF_Mount", "tray", "IF_Face"),
+                   ("xt60cap", "IF_Mount", "tray", "IF_End"), ("xt60f", "IF_Mount", "xt60cap", "IF_Female")],
                   [("battery", "battery", "IF_Mount")])
+
+
+def a187_battconn(sw):
+    return simple(sw, "RV-187_BatteryConnector", "RV-187",
+                  "Battery connector, robot side (bracket + floating carrier + XT60 male)", "xt60bracket",
+                  [("xt60carrier", "IF_Mount", "xt60bracket", "IF_Carrier"),
+                   ("xt60m", "IF_Mount", "xt60carrier", "IF_Male")])
 
 
 def a140_tower(sw):
@@ -148,6 +170,11 @@ def a140_tower(sw):
 def a150_compute(sw):
     return simple(sw, "RV-150_ComputeBay", "RV-150", "Compute bay: Pi 5 + ESP32 expansion board", "ctray",
                   [("pi", "IF_Mount", "ctray", "IF_Pi"), ("esp", "IF_Mount", "ctray", "IF_ESP32")])
+
+
+def a155_power(sw):
+    return simple(sw, "RV-155_PowerBay", "RV-155", "Power bay: enclosure base + snap lid + power PCB keep-in",
+                  "pencbase", [("penclid", "IF_Mount", "pencbase", "IF_Lid"), ("pcb", "IF_Mount", "pencbase", "IF_Board")])
 
 
 def a160_driver(sw):
@@ -171,8 +198,40 @@ def a182_bumperswitch(sw):
 
 
 def a185_pads(sw):
-    return simple(sw, "RV-185_ChargePads", "RV-185", "Charging pads in holder", "padholder",
-                  [("pad#L", "IF_Mount", "padholder", "IF_PadL"), ("pad#R", "IF_Mount", "padholder", "IF_PadR")])
+    return simple(sw, "RV-185_ChargePads", "RV-185", "Front charge pads (+ over -) on the through-bumper bracket",
+                  "padholder", [("pad#P", "IF_Mount", "padholder", "IF_PadPos"),
+                                ("pad#N", "IF_Mount", "padholder", "IF_PadNeg")],
+                  [("padPos_face", "pad#P", "IF_Face")])
+
+
+def a620_pole(sw):
+    """Dock pole contact: carrier + PCB + 2 Omniball pins (used x2)."""
+    return simple(sw, "RV-620_PoleContact", "RV-620", "Dock pole contact: sprung carrier, PCB, 2 Omniball pins",
+                  "dcarrier", [("dpcb", "IF_Mount", "dcarrier", "IF_Mount"), ("dpin#T", "IF_Mount", "dpcb", "IF_PinT"),
+                               ("dpin#B", "IF_Mount", "dpcb", "IF_PinB")],
+                  [("pin_tip", "dpin#T", "IF_Tip")])
+
+
+def a600_dock(sw):
+    """Charging dock, shown docked (carriers DOCK_NOM into their travel). Origin = robot base_footprint docked."""
+    a = Asm.new(sw)
+    c = {"plate": a.insert(P["dplate"])}
+    a.fix(c["plate"])
+    for key, path, ccs, pkey, pcs in [
+            ("housing", P["dhousing"], "IF_Mount", "plate", "IF_Housing"),
+            ("cover", P["dcover"], "IF_Mount", "housing", "IF_Cover"),
+            ("upright", P["dupright"], "IF_Mount", "plate", "IF_Upright"),
+            ("tag", P["dtag"], "IF_Mount", "upright", "IF_Tag"),
+            ("polePos", r"Assemblies\RV-620_PoleContact.SLDASM", "IF_Mount", "housing", "IF_PolePos"),
+            ("poleNeg", r"Assemblies\RV-620_PoleContact.SLDASM", "IF_Mount", "housing", "IF_PoleNeg"),
+            ("springPos", P["dspring"], "IF_Mount", "cover", "IF_SpringPos"),
+            ("springNeg", P["dspring"], "IF_Mount", "cover", "IF_SpringNeg")]:
+        c[key] = a.insert(path)
+        a.cs_mate(c[key], ccs, c[pkey], pcs, name=f"M_{key}")
+    return finish(a, "RV-600_ChargingDock", dict(PartNo="RV-600", Description="RoamView charging dock (docked state)",
+                                                  Source="ASSY", Revision="A"),
+                  [("housing", c["housing"], "IF_Mount"), ("polePos", c["polePos"], "IF_Mount"),
+                   ("tag", c["tag"], "IF_Mount")])
 
 
 SUBS = {"drive": r"Assemblies\RV-110_DriveModule.SLDASM", "casterF": r"Assemblies\RV-120_CasterFront_Sprung.SLDASM",
@@ -180,7 +239,9 @@ SUBS = {"drive": r"Assemblies\RV-110_DriveModule.SLDASM", "casterF": r"Assemblie
         "towerA": r"Assemblies\RV-140_SensorTower.SLDASM", "compute": r"Assemblies\RV-150_ComputeBay.SLDASM",
         "driverbay": r"Assemblies\RV-160_DriverBay.SLDASM", "lidarmod": r"Assemblies\RV-170_LidarModule.SLDASM",
         "cliff": r"Assemblies\RV-180_CliffSensor.SLDASM", "pads": r"Assemblies\RV-185_ChargePads.SLDASM",
-        "bswitch": r"Assemblies\RV-182_BumperSwitch.SLDASM"}
+        "bswitch": r"Assemblies\RV-182_BumperSwitch.SLDASM",
+        "battconn": r"Assemblies\RV-187_BatteryConnector.SLDASM",
+        "powerbay": r"Assemblies\RV-155_PowerBay.SLDASM"}
 
 
 def a100_top(sw):
@@ -194,7 +255,7 @@ def a100_top(sw):
         ("guideR", P["guide"], "IF_GuideR", False), ("skinL", P["skinside"], "IF_SkinL", False),
         ("skinR", P["skinside"], "IF_SkinR", False), ("skinF", P["skinfront"], "IF_SkinFront", False),
         ("skinB", P["skinrear"], "IF_SkinRear", False), ("bumper", P["bumper"], "IF_Bumper", False),
-        ("pcb", P["pcb"], "IF_Power", False), ("estop", P["estop"], "IF_EStop", False),
+        ("powerbay", SUBS["powerbay"], "IF_Power", False), ("estop", P["estop"], "IF_EStop", False),
         ("driveL", SUBS["drive"], "IF_DriveL", True), ("driveR", SUBS["drive"], "IF_DriveR", True),
         ("casterF", SUBS["casterF"], "IF_CasterF", True), ("casterR", SUBS["casterR"], "IF_CasterR", True),
         ("tower", SUBS["towerA"], "IF_Tower", False), ("lidar", SUBS["lidarmod"], "IF_LidarPedestal", False),
@@ -202,7 +263,7 @@ def a100_top(sw):
         ("cliffFL", SUBS["cliff"], "IF_Cliff_FL", False), ("cliffFR", SUBS["cliff"], "IF_Cliff_FR", False),
         ("cliffRL", SUBS["cliff"], "IF_Cliff_RL", False), ("cliffRR", SUBS["cliff"], "IF_Cliff_RR", False),
         ("bswL", SUBS["bswitch"], "IF_BumperSwL", False), ("bswR", SUBS["bswitch"], "IF_BumperSwR", False),
-        ("pads", SUBS["pads"], "IF_ChargePads", False),
+        ("pads", SUBS["pads"], "IF_ChargePads", False), ("battconn", SUBS["battconn"], "IF_XT60", False),
     ]
     for key, path, frame, flex in place:
         c[key] = a.insert(path)
@@ -224,16 +285,16 @@ def a190_dock(sw):
     a = Asm.new(sw)
     top = a.insert(r"Assemblies\RV-100_RoamView.SLDASM")
     a.fix(top)
-    dock = a.insert(P["dock"])
+    dock = a.insert(r"Assemblies\RV-600_ChargingDock.SLDASM")
     for pl in ("Front Plane", "Top Plane", "Right Plane"):
         a.plane_mate(dock, pl, top, pl, name=f"M_dock_{pl.split()[0]}")
-    return finish(a, "RV-190_DockingCheck", dict(PartNo="RV-190", Description="Robot docked on reference dock",
+    return finish(a, "RV-190_DockingCheck", dict(PartNo="RV-190", Description="Robot docked on the RV-600 dock",
                                                   Source="ASSY", Revision="A"))
 
 
 BUILD = {"110": a110_drive, "120": a120_casterF, "125": a125_casterR, "130": a130_drawer, "140": a140_tower,
-         "150": a150_compute, "160": a160_driver, "170": a170_lidar, "180": a180_cliff, "182": a182_bumperswitch, "185": a185_pads,
-         "100": a100_top, "190": a190_dock}
+         "150": a150_compute, "155": a155_power, "160": a160_driver, "170": a170_lidar, "180": a180_cliff, "182": a182_bumperswitch, "185": a185_pads, "187": a187_battconn,
+         "100": a100_top, "620": a620_pole, "600": a600_dock, "190": a190_dock}
 
 if __name__ == "__main__":
     sw = app()
