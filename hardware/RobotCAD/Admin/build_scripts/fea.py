@@ -7,7 +7,6 @@ Results: Simulation/FEA/fea_<case>.txt and fea_<case>.png (von Mises on the defo
 """
 import math
 import os
-import re
 import sys
 
 import gmsh
@@ -19,33 +18,30 @@ from skfem.helpers import dot
 from skfem.models.elasticity import lame_parameters, linear_elasticity
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, HERE)
+from hand_calcs import load_massprops, structural  # noqa: E402
+from globals_file import ROOT, read_globals  # noqa: E402
+
 STEP = os.path.join(ROOT, "Exports", "STEP")
 OUT = os.path.join(ROOT, "Simulation", "FEA")
-
-
-def read_globals():
-    pend = {}
-    for line in open(os.path.join(ROOT, "Admin", "RV_globals.txt"), encoding="utf-8"):
-        if "=" in line:
-            n, e = line.split("=", 1)
-            pend[n.strip().strip('"')] = e.strip()
-    vals = {}
-    while pend:
-        for n, e in list(pend.items()):
-            refs = re.findall(r'"([^"]+)"', e)
-            if all(r in vals for r in refs):
-                for r in sorted(refs, key=len, reverse=True):
-                    e = e.replace(f'"{r}"', repr(vals[r]))
-                vals[n] = float(eval(e, {"__builtins__": {}, "abs": abs}))
-                del pend[n]
-    return vals
-
-
 G = read_globals()
-W = 8.67 * 9.81                                     # robot weight (validate.py massprops, rounded up)
-WHEEL_STATIC = 42.2                                 # N per drive wheel (validate.py massprops, rounded up)
-BUMP = 2.0
+BRACKET_DX = 9.0 - 1.5          # mm, wheel centre to bracket plate mid-thickness (overhang moment arm)
+
+
+def case_inputs(case, hc):
+    """Loads and the hand-calc comparison line for one case, from hand_calcs.structural() (same mass, same model)."""
+    if case == "bracket":
+        return {"load_n": hc["bracket_load_n"], "moment_nmm": BRACKET_DX * hc["bracket_load_n"],
+                "compare": f"  hand calc: {hc['bracket_sigma']:.1f}-{hc['bracket_sigma_worst']:.1f} MPa, "
+                           f"FS {hc['bracket_fs_worst']:.1f}-{hc['bracket_fs']:.1f}"}
+    if case == "housing":
+        return {"load_n": hc["housing_load_n"],
+                "compare": f"  hand calc: {hc['housing_sigma']:.1f} MPa, FS {hc['housing_fs']:.0f}"}
+    if case == "guide":
+        return {"load_n": hc["guide_load_n"],
+                "compare": f"  hand calc: {hc['guide_sigma']:.1f} MPa, {hc['guide_defl_mm']:.2f} mm deflection, "
+                           f"FS {hc['guide_fs']:.0f}"}
+    raise ValueError(case)
 
 
 def mesh_step(name, h):
@@ -169,13 +165,14 @@ def report(case, mesh, vm, umag, disp, total, sy, fs_req, notes):
         print("  (plot skipped:", e, ")")
 
 
-def case_bracket():
+def case_bracket(hc):
     """RV-434 motor bracket, 3 mm 5052-H32. Wheel load 2 g at the wheel centre (9 mm outboard of the gearbox
     face, 7 mm below the motor axis) enters through the 6 gearbox bolts as shear + the overhang moment.
     Fixed: 2x M4 rail bolt holes (all DOF) + leg underside resting on the rail top (vertical only)."""
     m = mesh_step("RV-434_MotorBracket", 1.2)
-    Fw = WHEEL_STATIC * BUMP
-    dx = 9.0 - 1.5                                   # wheel centre to plate mid-thickness
+    ci = case_inputs("bracket", hc)
+    Fw = ci["load_n"]
+    dx = BRACKET_DX
     holes = [(15.5 * math.cos(math.radians(a)), 15.5 * math.sin(math.radians(a))) for a in range(0, 360, 60)]
     ys = np.array([y for _, y in holes])
     loads = []
@@ -191,14 +188,15 @@ def case_bracket():
     report("motor_bracket", m, vm, um, disp, tot, 193.0, 3.0,
            [f"  RV-434 5052-H32 3 mm; wheel load {Fw:.1f} N (2 g) via 6 bolts + overhang moment {dx * Fw:.0f} N.mm",
             f"  fixed: 2x M4 rail bolt holes ({len(bolts)} facets), leg on rail top ({len(seat)} facets, vertical)",
-            f"  hand calc: 43.5-56.9 MPa, FS 3.4-4.4"])
+            ci["compare"]])
 
 
-def case_housing():
+def case_housing(hc):
     """RV-308 front caster housing, PETG. Carriage bottomed on a 2 g bump pushes up on the top plate
     underside (44 x 44 footprint). Fixed: back wall face bolted to the front mid cross member."""
     m = mesh_step("RV-308_FrontCasterHousing", 1.5)
-    F = max(0.15 * W, 15.0) * BUMP
+    ci = case_inputs("housing", hc)
+    F = ci["load_n"]
     up = facets_where(m, lambda X, Y, Z: (np.abs(Y - 14.0) < 0.05) & (np.abs(X) < 22) & (np.abs(Z) < 22))
     zw = G["RAIL_X"] - G["PROFILE"] / 2 - G["CASTER_X"]                 # back wall face = MidCross inner face
     wall = facets_where(m, lambda X, Y, Z: np.abs(Z - zw) < 0.05)
@@ -206,28 +204,32 @@ def case_housing():
     report("caster_housing", m, vm, um, disp, tot, 30.0, 2.0,
            [f"  RV-308 PETG (E 2.1 GPa, yield 30 MPa across layers); carriage bottomed, {F:.1f} N up (2 g)",
             f"  fixed: back wall face on the mid cross member ({len(wall)} facets)",
-            "  hand calc: 1.2 MPa, FS 26"])
+            ci["compare"]])
 
 
-def case_guide():
+def case_guide(hc):
     """RV-433 drawer guide, 1.5 mm 5052 L. Tray + battery (2 g, half per guide) on the horizontal leg along the
-    tray footprint. Supported where the leg rests on the mid cross members (|x| >= 188), bolt holes fixed."""
+    tray footprint. Supported where the leg rests on the mid cross members (|x| >= RAIL_X - PROFILE/2), bolt holes fixed."""
     m = mesh_step("RV-433_DrawerGuide", 1.2)
-    Fg = (0.280 + 0.290 + 0.021) * 9.81 * BUMP / 2
+    ci = case_inputs("guide", hc)
+    Fg = ci["load_n"]
     top = facets_where(m, lambda X, Y, Z: (np.abs(Y - 0.0) < 0.05) & (X > 48) & (X < 63.5) & (Z > -208) & (Z < 125))
-    rest = facets_where(m, lambda X, Y, Z: (np.abs(Y + 1.5) < 0.05) & (np.abs(Z) >= 188))
-    holes = facets_where(m, lambda X, Y, Z: (np.hypot(X - 56, np.abs(Z) - 198) < 2.3))
+    rest = facets_where(m, lambda X, Y, Z: (np.abs(Y + 1.5) < 0.05) & (np.abs(Z) >= G["RAIL_X"] - G["PROFILE"] / 2))
+    holes = facets_where(m, lambda X, Y, Z: (np.hypot(X - 56, np.abs(Z) - G["RAIL_X"]) < 2.3))
     vm, um, disp, tot = solve(m, 70300.0, 0.33, [(rest, ["y"]), (holes, None)], [(top, (0.0, -Fg, 0.0))])
     report("drawer_guide", m, vm, um, disp, tot, 193.0, 3.0,
            [f"  RV-433 5052-H32 1.5 mm L; {Fg:.1f} N per guide (2 g) along the tray footprint",
             f"  supported on the mid cross members ({len(rest)} facets) + 2 bolt holes ({len(holes)} facets)",
-            "  hand calc: 11.7 MPa, 0.17 mm deflection, FS 17"])
+            ci["compare"]])
 
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     which = sys.argv[1] if len(sys.argv) > 1 else "all"
+    M, CX, CZ = load_massprops()
+    print(f"loads from hand_calcs at the CAD mass: {M:.2f} kg, COM x {CX:.1f} z {CZ:.1f} mm\n")
+    hc = structural(M, CX, CZ, G)
     for nm, fn in (("bracket", case_bracket), ("housing", case_housing), ("guide", case_guide)):
         if which in (nm, "all"):
-            fn()
+            fn(hc)
             print()

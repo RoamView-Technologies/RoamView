@@ -99,7 +99,7 @@ def _xf(sw, arr):
     return cast(mu.CreateTransform(w32.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, list(arr))), "IMathTransform")
 
 
-def moved(T0, dx=0.0, dz_up=0.0, rot_deg=0.0, pivot_ros=(0, 0)):
+def moved(T0, dx=0.0, dz_up=0.0, rot_deg=0.0, pivot_ros=(0, 0), dy=0.0):
     """New component transform: rotate about a vertical axis through pivot (ROS x, y), then translate.
     SolidWorks row-vector convention: p_world = p.R + T, with model X = ROS y, Y = up, Z = ROS x."""
     R = [T0[0:3], T0[3:6], T0[6:9]]
@@ -111,6 +111,7 @@ def moved(T0, dx=0.0, dz_up=0.0, rot_deg=0.0, pivot_ros=(0, 0)):
     d = [T[i] - c[i] for i in range(3)]
     T2 = [sum(d[k] * Ry[k][j] for k in range(3)) + c[j] for j in range(3)]
     T2[2] += dx * MM
+    T2[0] += dy * MM
     T2[1] += dz_up * MM
     return [*R2[0], *R2[1], *R2[2], *T2, T0[12], 0, 0, 0]
 
@@ -139,7 +140,18 @@ def interferences_at(sw, doc, comps_xforms):
     return out
 
 
-def cmd_sweeps(sw):
+SWEEP_GROUPS = ("drawer", "casterF", "casterR")
+
+
+def sweep_groups(names):
+    """Which sweep groups to run, in the fixed order; none named means all of them."""
+    bad = [n for n in names if n not in SWEEP_GROUPS]
+    if bad:
+        raise SystemExit(f"unknown sweep group(s) {bad}; choose from {SWEEP_GROUPS}")
+    return [g for g in SWEEP_GROUPS if not names or g in names]
+
+
+def cmd_sweeps(sw, groups=SWEEP_GROUPS):
     """Sweep test assembly: RV-100 fixed with its moving parts hidden; free copies of the moving parts are
     placed explicitly at each step and checked with ordinary interference detection."""
     from asm import Asm
@@ -168,6 +180,10 @@ def cmd_sweeps(sw):
     # The tower sits above the deck, out of reach of every moving part checked here. Hiding it keeps the vendor
     # STEP bodies (Y-adapter) out of 28 full interference passes, which otherwise crash SolidWorks.
     orig("RV-140_SensorTower").Visible = K.swComponentHidden
+    # The drive modules (wheel vendor STEP) sit at y +-182, more than 60 mm from the drawer and the caster sweeps;
+    # hiding them too keeps each pass light (full sweep runs crashed SolidWorks twice on 2026-12-05).
+    for side in ("RV-110_DriveModule-1", "RV-110_DriveModule-2"):
+        orig(side).Visible = K.swComponentHidden
     free, T0 = {}, {}
     for k, (oc, path) in targets.items():
         T0[k] = list(cast(oc.Transform2, "IMathTransform").ArrayData)
@@ -175,8 +191,10 @@ def cmd_sweeps(sw):
         free[k] = a.insert(path)
         free[k].Transform2 = _xf(sw, T0[k])
     a.doc.ForceRebuild3(False)
-    lines = ["RV-100 collision sweeps (moving parts placed explicitly; originals and the above-deck tower hidden; "
-             "touching faces ignored)"]
+    lines = ["RV-100 collision sweeps (moving parts placed explicitly; originals, the above-deck tower and the drive "
+             "modules hidden; touching faces ignored)" + ("" if list(groups) == list(SWEEP_GROUPS) else
+                                                         f"; groups run: {', '.join(groups)}")]
+    print(lines[0], flush=True)
 
     def place(pairs):
         for k, arr in pairs:
@@ -190,12 +208,20 @@ def cmd_sweeps(sw):
                and not any(f in x for f in ignore for x in n)]
         lines.append(f"  {label:44s} {'CLEAR' if not res else str(len(res)) + ' hit(s)'}" + ("" if not res else "  -> " +
                      "; ".join(f"{' <-> '.join(n)} {v:.0f} mm3" for n, v in sorted(res, key=lambda r: -r[1])[:3])))
+        print(lines[-1], flush=True)                     # a SolidWorks crash later in the run keeps what is done
 
-    for d in (0, 100, 200, 333):
+    for d in (0, 100, 200, 333) if "drawer" in groups else ():
         place([("drawer", moved(T0["drawer"], dx=-d))])
         check(f"drawer pulled {d} mm", ["drawer"])
+    # Last 10 mm of the push home at the edge of the drawer's side play: the robot's XT60 carrier is modelled
+    # rigid at its centre, so the funnel (RV-320) may touch its nose, and the latch hook (RV-316), also rigid, rides
+    # over its catch rib (RV-315) on the way in. Shut (0 mm), the face must clear the rear-skin opening.
+    for d in (10, 4, 0) if "drawer" in groups else ():
+        for dy in (1.5, -1.5):
+            place([("drawer", moved(T0["drawer"], dx=-d, dy=dy))])
+            check(f"drawer {d} mm out, {dy:+.1f} mm sideways", ["drawer"])
     place([("drawer", T0["drawer"])])
-    for lift in (0, 10):
+    for lift in (0, 10) if "casterF" in groups else ():
         for ang in range(0, 360, 45):
             place([("castF", moved(T0["castF"], dz_up=lift, rot_deg=ang, pivot_ros=(G["CASTER_X"], 0))),
                    ("carriage", moved(T0["carriage"], dz_up=lift))])
@@ -204,10 +230,11 @@ def cmd_sweeps(sw):
             check(f"front caster {ang:3d} deg, spring +{lift} mm", ["castF", "carriage"],
                   ignore=("RV-554",) if lift else ())
     place([("castF", T0["castF"]), ("carriage", T0["carriage"])])
-    for ang in range(0, 360, 45):
+    for ang in range(0, 360, 45) if "casterR" in groups else ():
         place([("castR", moved(T0["castR"], rot_deg=ang, pivot_ros=(-G["CASTER_X"], 0)))])
         check(f"rear caster {ang:3d} deg", ["castR"])
-    report("Interference", "collision_sweeps.txt", lines)
+    report("Interference", "collision_sweeps.txt" if list(groups) == list(SWEEP_GROUPS) else
+           f"collision_sweeps_{'_'.join(groups)}.txt", lines)
     sw.QuitDoc(a.title)
     a.close_sources()
 
@@ -267,6 +294,48 @@ def cmd_massprops(sw):
     sw.CloseDoc(doc.GetTitle())
 
 
+def cmd_dock(sw):
+    """Docking interference, two passes: the RV-600 dock on its own, then a nose check assembly (layout, frame,
+    front skin, bumper, pad module, bumper switches, front cliff sensors, front caster) docked on RV-600. The whole
+    RV-190 in one pass is too heavy for the interference manager, and only the nose can meet the dock."""
+    from asm import Asm
+    sw.CloseAllDocuments(True)
+    res = []
+    ddoc = open_doc(sw, os.path.join(ROOT, "Assemblies", "RV-600_ChargingDock.SLDASM"))
+    ddoc.ForceRebuild3(False)
+    res += [("RV-600", n, v) for n, v in interferences(ddoc)]
+    sw.CloseAllDocuments(True)
+    a = Asm.new(sw)
+    lay = a.insert(r"Layout\RV-000_MasterLayout.SLDPRT")
+    a.fix(lay)
+    nose = [(r"SheetMetal_Weldments\Weldments\RV-410_ChassisFrame_2020.SLDPRT", "base_footprint"),
+            (r"3DPrinted\RV-314_SkinFront.SLDPRT", "IF_SkinFront"), (r"3DPrinted\RV-305_Bumper.SLDPRT", "IF_Bumper"),
+            (r"Assemblies\RV-185_ChargePads.SLDASM", "IF_ChargePads"),
+            (r"Assemblies\RV-182_BumperSwitch.SLDASM", "IF_BumperSwL"),
+            (r"Assemblies\RV-182_BumperSwitch.SLDASM", "IF_BumperSwR"),
+            (r"Assemblies\RV-180_CliffSensor.SLDASM", "IF_Cliff_FL"), (r"Assemblies\RV-180_CliffSensor.SLDASM", "IF_Cliff_FR"),
+            (r"Assemblies\RV-120_CasterFront_Sprung.SLDASM", "IF_CasterF"),
+            (r"SheetMetal_Weldments\SheetMetal\RV-431_FloorPan.SLDPRT", "IF_FloorPan")]
+    for i, (path, frame) in enumerate(nose):
+        c = a.insert(path)
+        a.cs_mate(c, "IF_Mount", lay, frame, name=f"M_nose{i}")
+    dock = a.insert(r"Assemblies\RV-600_ChargingDock.SLDASM")
+    for pl in ("Front Plane", "Top Plane", "Right Plane"):
+        a.plane_mate(dock, pl, lay, pl, name=f"M_dock_{pl.split()[0]}")
+    lay.Visible = K.swComponentHidden
+    a.doc.ForceRebuild3(False)
+    res += [("robot nose on RV-600", n, v) for n, v in interferences(a.doc)]
+    sw.CloseAllDocuments(True)
+    lines = [f"Docking interference (coincident faces ignored; dock shown docked, pins at working height): "
+             f"{len(res)} interference(s)"]
+    for where, names, vol in sorted(res, key=lambda r: -r[2]):
+        lines.append(f"  {vol:10.2f} mm3   {where}: {' <-> '.join(names)}")
+    report("Docking", "dock_interference.txt", lines)
+
+
 if __name__ == "__main__":
-    sw = app()
-    {"interference": cmd_interference, "sweeps": cmd_sweeps, "massprops": cmd_massprops}[sys.argv[1]](sw)
+    if sys.argv[1] == "sweeps":
+        groups = sweep_groups(sys.argv[2:])            # validate.py sweeps [drawer] [casterF] [casterR]
+        cmd_sweeps(app(), groups)
+    else:
+        {"interference": cmd_interference, "massprops": cmd_massprops, "dock": cmd_dock}[sys.argv[1]](app())

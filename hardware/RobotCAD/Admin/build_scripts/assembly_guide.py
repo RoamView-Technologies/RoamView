@@ -8,7 +8,7 @@ along the way they go in, with an arrow back to where they sit. The text for eve
 so the images, the Markdown, the PDF and the video (assembly_video.py) always agree.
 
 Geometry is the per-component STLs from export_fov_stl.py, so rerun that first after a CAD change.
-Needs the %LOCALAPPDATA%\\rvcv venv (numpy, trimesh, pyvista, pillow).
+Run it with the Admin\\.venv Python (requirements.txt), or through rebuild.py.
 """
 import argparse
 import glob
@@ -126,16 +126,17 @@ STEPS = [
          hw=["HW-05 M4 x 8 SHCS + T-nut, into the bottom ring"],
          notes=["Fit from below with the frame on its back or on blocks. The two round holes are the caster "
                 "sweep holes: they go front and rear on the centre line.",
-                "The compute tray and driver mount bolt through the pan (step 3). The pan model has no holes for "
-                "them yet: drill them with the trays as a template, or add them to RV-431 first."]),
+                "The compute tray, driver mount and power enclosure bolt through the pan (step 3). The pan model has no "
+                "holes for them yet: drill them with the trays as a template, or add them to RV-431 first."]),
     dict(title="Electronics bay",
-         new=any_of(sel("RV-150", "RV-160", "RV-532")), off=lambda p: (0, 0, 0.16),
+         new=any_of(sel("RV-150", "RV-155", "RV-160", "RV-532")), off=lambda p: (0, 0, 0.16),
          cam=(30, 50, (0.0, 0.0, 0.06), 1.05),
          parts=["RV-150 compute bay: RV-311 tray, RV-521 Raspberry Pi 5, RV-522 ESP32 board",
                 "RV-160 driver bay: RV-312 mount, RV-531 DFR0601 motor driver",
-                "RV-532 power PCB (reserved envelope, board still to be designed)"],
+                "RV-155 power bay: RV-321 enclosure base, RV-532 power PCB (by the electrical team), RV-322 snap lid"],
          hw=["HW-01 M2.5 inserts (Pi, 4) and HW-03 M4 inserts (ESP32 board, 4), melted in before this step",
-             "HW-02 M3 inserts in the driver mount, 4",
+             "HW-02 M3 inserts in the driver mount, 4, and in the power enclosure standoffs, 4",
+             "HW-27 M4 x 10 button head + nyloc, power enclosure base through the pan, 4",
              "M4 screws through the pan into the trays (4 compute, 2 driver): not yet in the BOM"],
          notes=["Everything in the bay sits on the floor pan, under the battery drawer. Wire it all now, while "
                 "the top is open: motor leads, encoder cables, control lines, battery supply, and the leads that "
@@ -187,11 +188,10 @@ STEPS = [
                 "Check the drawer tray slides the full length by hand before the skins go on."]),
     dict(title="Battery drawer",
          new=sel("RV-130"), off=lambda p: (-0.32, 0, 0), cam=(-140, 24, (-0.08, 0.0, 0.10), 1.45),
-         parts=["RV-130 battery drawer: RV-432 tray, RV-541 3S2P 5200 mAh battery pack, RV-316 drawer face"],
-         hw=["HW-22 XT60 male plug soldered to the battery leads",
-             "HW-23 hook-and-loop strap and foam blocks (the pack is much shorter than the tray)",
-             "HW-15 XT60 panel connector for the blind mate (bracket still to be designed)",
-             "HW-18 drawer latch or magnetic catch (still to be chosen)"],
+         parts=["RV-130 battery drawer: RV-432 tray, RV-541 3S2P 5200 mAh battery pack, RV-316 drawer face "
+                "with its snap latch, RV-320 XT60 cap holding the RV-542 female XT60"],
+         hw=["HW-23 hook-and-loop strap and foam blocks (the pack is much shorter than the tray)",
+             "HW-15 2x M3 x 8 + nut for the RV-320 cap through the tray floor"],
          notes=["Strap the pack into the tray with the foam blocks so it cannot slide.",
                 "The drawer slides in from the rear along the guides; the XT60 is meant to plug itself in when "
                 "the drawer is pushed home.",
@@ -318,7 +318,6 @@ GAPS = [
     "Fasteners are not modelled. The HW counts in the BOM are estimates, and several are missing: the M2.5, M3 "
     "and M4 screws into the inserts, the tray screws through the pan, the LiDAR screws.",
     "The floor pan has no holes for the compute tray or driver mount.",
-    "Not designed yet: the XT60 blind-mate bracket (HW-15) and the drawer latch (HW-18).",
     "Approximate interfaces to measure before printing: display hole pattern (RV-552), ToF board holes (RV-513), "
     "LiDAR hole positions (RV-512), ESP32 board holes (RV-522).",
 ]

@@ -272,9 +272,10 @@ def sk_top_footprint(p, pl):
             for sy in (1, -1):
                 c = (sx * G["CLIFF_X"], sy * G["CLIFF_Y"], 0)
                 place(s, s.point(c), c, {"x": Q("CLIFF_X"), "y": Q("CLIFF_Y")})
-        for sy in (1, -1):
-            c = (G["CONTACT_X"], sy * G["CONTACT_Y"], 0)
-            place(s, s.point(c), c, {"x": Q("CONTACT_X"), "y": Q("CONTACT_Y")})
+        c = (G["CONTACT_X"], 0, 0)                           # charge pads: stacked poles on the centreline
+        cp = s.point(c)
+        s.align("x", "origin", cp)
+        place(s, cp, c, {"x": Q("CONTACT_X")})
 
 
 def sk_top_zones(p, pl):
@@ -382,6 +383,8 @@ def IF_SPECS():
         ("IF_FloorPan", (0, None), (0, None), (g["FLOOR_Z"], Q("FLOOR_Z")), F, L),
         ("IF_Compute", (g["COMPUTE_X"], f'abs({Q("COMPUTE_X")})'), (0, None), (g["PAN_TOP"], Q("PAN_TOP")), F, L),
         ("IF_Power", (g["PCB_X"], Q("PCB_X")), (0, None), (g["PAN_TOP"], Q("PAN_TOP")), F, L),
+        ("IF_XT60", (g["RAIL_X"], Q("RAIL_X")), (0, None),
+         (g["MIDX_Z"] + g["PROFILE"] / 2, f'{Q("MIDX_Z")} + {Q("PROFILE")} / 2'), F, L),
         ("IF_MotorDriver", (g["DRV_X"], Q("DRV_X")), (g["DRV_Y"], Q("DRV_Y")), (g["PAN_TOP"], Q("PAN_TOP")), F, L),
         # cliff cradles clamp the end skin to the MidCross member's outer T-slot (frame on the skin's outer face)
         ("IF_Cliff_FL", (SKIN_OUT, SKIN_OUT_E), (g["CLIFF_Y"], Q("CLIFF_Y")), (g["MIDX_Z"], Q("MIDX_Z")), F, L),
@@ -393,7 +396,8 @@ def IF_SPECS():
         # bumper-switch brackets clamp the front skin to the MidCross outer slot, like the cliff cradles
         ("IF_BumperSwL", (SKIN_OUT, SKIN_OUT_E), (g["BSW_Y"], Q("BSW_Y")), (g["MIDX_Z"], Q("MIDX_Z")), F, L),
         ("IF_BumperSwR", (SKIN_OUT, SKIN_OUT_E), (-g["BSW_Y"], Q("BSW_Y")), (g["MIDX_Z"], Q("MIDX_Z")), F, L),
-        ("IF_ChargePads", (g["CONTACT_X"], Q("CONTACT_X")), (0, None), (g["CONTACT_Z"], Q("CONTACT_Z")), F, L),
+        # front-facing charge pads: bracket clamps the front skin to the MidCross slot at y = 0, pads face +x
+        ("IF_ChargePads", (SKIN_OUT, SKIN_OUT_E), (0, None), (g["CONTACT_Z"], Q("CONTACT_Z")), F, L),
         ("IF_SkinL", (0, None), (g["SKIN_Y"], Q("SKIN_Y")), (g["PAN_TOP"], Q("PAN_TOP")), F, L),
         ("IF_SkinR", (0, None), (-g["SKIN_Y"], Q("SKIN_Y")), (g["PAN_TOP"], Q("PAN_TOP")), B, R),
         ("IF_SkinFront", (g["RAIL_X"] + g["PROFILE"] / 2, f'{Q("RAIL_X")} + {Q("PROFILE")} / 2'), (0, None),

@@ -50,10 +50,19 @@ def open_step(sw, step):
 class Cots:
     def __init__(self, sw, part_no, name, folder, desc, source="COTS", color=(0.3, 0.3, 0.32),
                  link_globals=False, transparency=0.0, step=None, **props):
-        """step: vendor STEP file to use as the body (see open_step); frames and keep-outs are added on top."""
+        """step: vendor STEP (see open_step) or native .SLDPRT to use as the body; frames and keep-outs go on top."""
         self.sw, self.part_no, self.name = sw, part_no, name
         self.path = os.path.join(ROOT, folder, f"{part_no}_{name}.SLDPRT")
-        if step:
+        if step and step.lower().endswith(".sldprt"):          # vendor native part: open it, Save As keeps the original
+            res = sw.OpenDoc6(step, K.swDocPART, K.swOpenDocOptions_Silent, "", 0, 0)
+            doc = cast(res[0] if isinstance(res, tuple) else res, "IModelDoc2")
+            if doc is None:
+                raise RuntimeError(f"cannot open vendor part {step}: {res}")
+            self.p = Part(sw, doc)
+            self.p.ext.SetUserPreferenceInteger(K.swUnitSystem, 0, K.swUnitSystem_MMGS)
+            self.p.sm.AddToDB = True
+            self.p.sm.DisplayWhenAdded = False
+        elif step:
             self.p = Part(sw, open_step(sw, step))
             self.p.ext.SetUserPreferenceInteger(K.swUnitSystem, 0, K.swUnitSystem_MMGS)
             self.p.sm.AddToDB = True
