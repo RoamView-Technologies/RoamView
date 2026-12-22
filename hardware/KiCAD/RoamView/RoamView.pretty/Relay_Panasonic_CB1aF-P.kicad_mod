@@ -1,0 +1,152 @@
+(footprint "Relay_Panasonic_CB1aF-P"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Panasonic CB1aF-P-12V (ACB32101) 1 Form A PC board type. Pad numbers match RoamView:Relay_SPST_NO: 1=A1 (86 coil), 2=A2 (85 coil), 3=COM (30), 4=NO (87). Pattern from ASCTB220E p.8 (bottom view dims), mirrored to top view, origin at terminal 30. Slotted holes 2.6x1.4 mm.")
+	(tags "relay automotive CB")
+	(property "Reference" "REF**"
+		(at -7.3 -13 0)
+		(layer "F.SilkS")
+		(uuid "9a618e51-54c3-41ea-9ad1-d6526f8caa21")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "CB1aF-P-12V"
+		(at -7.3 13 0)
+		(layer "F.Fab")
+		(uuid "1093cff2-090c-4be1-a28e-1292362f9777")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "7d2b15cb-408b-44dc-a9be-8cf3318804a3")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "ec1c18cf-d040-4ca5-b928-1ad0c3fe9d40")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -20.3 -11)
+		(end 5.7 11)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "29c60de9-4a87-4127-a39a-d3637e15c88f")
+	)
+	(fp_rect
+		(start -20.8 -11.5)
+		(end 6.2 11.5)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "dbef44ef-ac2c-4320-ae28-d5e15c54e7ba")
+	)
+	(fp_text user "87 (NO)"
+		(at -17.9 3.6 0)
+		(layer "F.SilkS")
+		(uuid "e55109ea-fc72-40f5-9812-446b9fbbcdee")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "86 (A1)"
+		(at -9.5 -5.6 0)
+		(layer "F.SilkS")
+		(uuid "16b71557-99c3-4078-9e52-7fc36287010b")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "85 (A2)"
+		(at -9.5 5.6 0)
+		(layer "F.SilkS")
+		(uuid "217e7228-112f-4bee-b32d-dc0d5d62b9f7")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "30 (COM)"
+		(at 0 3.6 0)
+		(layer "F.SilkS")
+		(uuid "1be21812-9022-4fd3-be41-ac28882e0184")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "1" thru_hole oval
+		(at -9.5 -8.4)
+		(size 4 2.6)
+		(drill oval 2.6 1.4)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "29bc1d63-1efb-4e84-9ecf-779126b8d756")
+	)
+	(pad "2" thru_hole oval
+		(at -9.5 8.4)
+		(size 4 2.6)
+		(drill oval 2.6 1.4)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "2237f1a8-655a-424c-97bd-4d2bd6e4d912")
+	)
+	(pad "3" thru_hole oval
+		(at 0 0)
+		(size 4 2.6)
+		(drill oval 2.6 1.4)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "04dad368-67b3-447f-8ae5-28966d344af4")
+	)
+	(pad "4" thru_hole oval
+		(at -17.9 0)
+		(size 2.6 4)
+		(drill oval 1.4 2.6)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "02e47f5d-ccf5-4947-ad17-5f951c07ecdb")
+	)
+	(embedded_fonts no)
+)
