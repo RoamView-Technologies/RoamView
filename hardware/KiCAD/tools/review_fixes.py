@@ -62,15 +62,17 @@ def renumbered(lib_tree_syms, base, newname, mapping):
 
 
 SYMBOLS = [
-    # Pololu D36V50F5 (#4091): 2x6 header, columns PG EN VRP VIN GND VOUT, both rows the same signal.
+    # Pololu D36V50F5 (#4091): 2x6 header, columns EN|PG, VRP, VIN, GND, GND, VOUT (Pololu pictures 0J10742/0J10735).
+    # Odd pins = edge row, even = inner row. EN (1) and PG (2) share a column; the other columns are one signal.
     # VIN/GND/VOUT keep the old symbol's pin positions so the existing wiring stays valid.
     custom_symbol("D36V50F5_Socket", (-10.16, -3.81, 10.16, 3.81), [
-        ("7", "VIN", -11.43, 1.27, 0, 1.27, False), ("8", "VIN", -11.43, 1.27, 0, 1.27, True),
+        ("5", "VIN", -11.43, 1.27, 0, 1.27, False), ("6", "VIN", -11.43, 1.27, 0, 1.27, True),
         ("11", "VOUT", 11.43, 1.27, 180, 1.27, False), ("12", "VOUT", 11.43, 1.27, 180, 1.27, True),
-        ("9", "GND", 11.43, -1.27, 180, 1.27, False), ("10", "GND", 11.43, -1.27, 180, 1.27, True),
-        ("3", "EN", -6.35, -6.35, 90, 2.54, False), ("4", "EN", -6.35, -6.35, 90, 2.54, True),
-        ("1", "PG", -1.27, -6.35, 90, 2.54, False), ("2", "PG", -1.27, -6.35, 90, 2.54, True),
-        ("5", "VRP", 3.81, -6.35, 90, 2.54, False), ("6", "VRP", 3.81, -6.35, 90, 2.54, True)]),
+        ("7", "GND", 11.43, -1.27, 180, 1.27, False), ("8", "GND", 11.43, -1.27, 180, 1.27, True),
+        ("9", "GND", 11.43, -1.27, 180, 1.27, True), ("10", "GND", 11.43, -1.27, 180, 1.27, True),
+        ("1", "EN", -6.35, -6.35, 90, 2.54, False),
+        ("2", "PG", -1.27, -6.35, 90, 2.54, False),
+        ("3", "VRP", 3.81, -6.35, 90, 2.54, False), ("4", "VRP", 3.81, -6.35, 90, 2.54, True)]),
     # Adafruit 4226 INA260: header VCC GND SCL SDA ALERT VBUS + terminal VIN+ VIN-.
     custom_symbol("INA260_4226_Land", (-12.7, -2.54, 12.7, 8.89), [
         ("1", "V+", -15.24, 0, 0, 2.54, False), ("2", "V-", 15.24, 0, 180, 2.54, False),
@@ -83,7 +85,7 @@ SYMBOLS = [
         ("2", "GND", 0, -5.08, 90, 2.54, False), ("4", "GND", 0, -5.08, 90, 2.54, True)]),
     custom_symbol("MountingHole_Pad", (-1.27, -1.27, 1.27, 1.27), [("1", "~", 0, -3.81, 90, 2.54, False)],
                   ref="H"),
-    custom_symbol("Module_BOM", (-11.43, -1.27, 11.43, 1.27), [], ref="A"),
+    custom_symbol("Module_BOM", (-17.78, -1.27, 17.78, 1.27), [], ref="A"),
 ]
 VARIANTS = [  # (base, new name, pin-number mapping)
     ("Conn_R_02", "Conn_R_02_GND1", {"1": "2", "2": "1"}),
@@ -149,13 +151,13 @@ PARTS = {
     "J602": ("Mill-Max", "0845-0-15-20-52-14-11-0", None, "dock board"),
     "J603": ("Mill-Max", "0845-0-15-20-52-14-11-0", None, "dock board"),
     # module sockets / lands
-    "J30": ("Sullins", "PPTC061LFBN-RC", None, "6-pin socket + 2-pin terminal land for Adafruit 4226; footprint VERIFY"),
-    "J31": ("Sullins", "PPTC061LFBN-RC", None, "6-pin socket + 2-pin terminal land for Adafruit 4226; footprint VERIFY"),
-    "J32": ("Sullins", "PPTC061LFBN-RC", None, "6-pin socket + 2-pin terminal land for Adafruit 4226; footprint VERIFY"),
-    "J33": ("Sullins", "PPTC062LFBN-RC", None, "2x6 socket for Pololu D36V50F5; column order VERIFY on the board"),
-    "J34": ("Sullins", "PPTC062LFBN-RC", None, "2x6 socket for Pololu D36V50F5; column order VERIFY on the board"),
-    "J35": ("", "", None, "solder land for Pololu #5382 (4 slotted pads); footprint VERIFY"),
-    "J36": ("Sullins", "PPTC191LFBN-RC", None, "2x 1x19 sockets; row spacing VERIFY (22.86 or 25.4 mm)"),
+    "J30": ("Sullins", "PPTC081LFBN-RC", None, "1x8 socket or soldered header for Adafruit 4226, plus wire posts in the 2 terminal holes: the posts carry the current"),
+    "J31": ("Sullins", "PPTC081LFBN-RC", None, "1x8 socket or soldered header for Adafruit 4226, plus wire posts in the 2 terminal holes: the posts carry the current"),
+    "J32": ("Sullins", "PPTC081LFBN-RC", None, "1x8 socket or soldered header for Adafruit 4226, plus wire posts in the 2 terminal holes: the posts carry the current"),
+    "J33": ("Sullins", "PPTC062LFBN-RC", None, "2x6 socket for Pololu D36V50F5 (needs 1.8 mm clearance underneath)"),
+    "J34": ("Sullins", "PPTC062LFBN-RC", None, "2x6 socket for Pololu D36V50F5 (needs 1.8 mm clearance underneath)"),
+    "J35": ("", "", None, "solder land for Pololu #5382 (4 plated slots)"),
+    "J36": ("-", "-", None, "geeekus ESP32 dev board soldered here by its pins. Pin order checked against its silkscreen 2026-12-23. Fits 22.86 or 25.4 mm row spacing"),
     # semiconductors
     "U5": ("Diodes Inc.", "AP2112K-3.3TRG1", None, ""),
     "U9": ("Texas Instruments", "SN74AHCT1G125DBVR", None, ""),
@@ -172,11 +174,11 @@ PARTS = {
     "R207": ("Vishay", "WSL25121L000FEA", None, ""),
     "RT201": ("Murata", "NCP21XH103J03RA", None, "B = 3380 K; set in the gauge data flash"),
     # fuses: holder + insert
-    "F1": ("Littelfuse", "01000057Z + 0287007.5PXCN", None, "holder VERIFY vs footprint"),
-    "F2": ("Littelfuse", "01000057Z + 0287005.PXCN", None, "holder VERIFY vs footprint"),
-    "F3": ("Littelfuse", "01000057Z + 0287005.PXCN", None, "holder VERIFY vs footprint"),
-    "F4": ("Littelfuse", "01000057Z + 0287003.PXCN", None, "holder VERIFY vs footprint"),
-    "F601": ("Littelfuse", "01000057Z + 0287003.PXCN", None, "dock board; holder VERIFY"),
+    "F1": ("Littelfuse", "2x 01000057Z + 0287007.5PXCN", None, "2 clips per fuse"),
+    "F2": ("Littelfuse", "2x 01000057Z + 0287005.PXCN", None, "2 clips per fuse"),
+    "F3": ("Littelfuse", "2x 01000057Z + 0287005.PXCN", None, "2 clips per fuse"),
+    "F4": ("Littelfuse", "2x 01000057Z + 0287003.PXCN", None, "2 clips per fuse"),
+    "F601": ("Littelfuse", "2x 01000057Z + 0287003.PXCN", None, "dock board; holder VERIFY"),
     # off-board modules
     "A1": ("DFRobot", "DFR0601", None, ""), "A2": ("Pololu", "2804", None, ""),
     "A3": ("Pololu", "3692", None, ""), "A4": ("Pololu", "3692", None, ""),
@@ -190,15 +192,15 @@ SOCKETS = {
     "Power.kicad_sch": {
         "U1": ("J30", "INA260_4226_Land", None, "INA260 pack 0x40"),
         "U2": ("J31", "INA260_4226_Land", None, "INA260 motor 0x41"),
-        "U3": ("J33", "D36V50F5_Socket", {"1": "7", "2": "3", "3": "9", "4": "11"}, "D36V50F5 A"),
-        "U4": ("J34", "D36V50F5_Socket", {"1": "7", "2": "3", "3": "9", "4": "11"}, "D36V50F5 B"),
+        "U3": ("J33", "D36V50F5_Socket", {"1": "5", "2": "1", "3": "7", "4": "11"}, "D36V50F5 A"),
+        "U4": ("J34", "D36V50F5_Socket", {"1": "5", "2": "1", "3": "7", "4": "11"}, "D36V50F5 B"),
     },
     "Docking.kicad_sch": {
         "U6": ("J32", "INA260_4226_Land", None, "INA260 charge 0x44"),
         "D3": ("J35", "Pololu_5382_Land", None, "#5382 land"),
     },
     "ESP32_IO.kicad_sch": {
-        "U8": ("J36", None, None, "ESP32 DevKit socket (2x 1x19)"),
+        "U8": ("J36", None, None, "ESP32 dev board (soldered)"),
     },
 }
 CONN_VARIANTS = {  # ref -> new lib symbol (pin numbers remapped, positions unchanged)
@@ -214,8 +216,16 @@ MODULES_BOM = [  # BOM-only entries for the plug-in modules (root page)
     ("A13", "Pololu D36V50F5 (in J33)", "Pololu", "4091"),
     ("A14", "Pololu D36V50F5 (in J34)", "Pololu", "4091"),
     ("A15", "Pololu #5382 ideal diode (on J35)", "Pololu", "5382"),
-    ("A16", "ESP32-WROOM-32E dev board (in J36)", "third party", "VERIFY board"),
+    ("A16", "ESP32-WROOM-32E dev board (in J36)", "geeekus", "ESP32 38-pin USB-C dev board"),
 ]
+
+
+MODULE_FP = {  # drawn by make_footprints.py
+    "J30": "RoamView:Adafruit_4226_INA260", "J31": "RoamView:Adafruit_4226_INA260", "J32": "RoamView:Adafruit_4226_INA260",
+    "J33": "RoamView:Pololu_D36V50Fx_2x06", "J34": "RoamView:Pololu_D36V50Fx_2x06",
+    "J35": "RoamView:Pololu_5380-5383_RVP01A", "J36": "RoamView:ESP32_DevKit38_P22.86_or_25.4",
+    **{f: "RoamView:Fuse_ATO_2xClip_Littelfuse_01000057" for f in ("F1", "F2", "F3", "F4")},
+}
 
 
 # ------------------------------------------------------------------ edits
@@ -289,8 +299,8 @@ def apply(proj, lib):
                 set_prop(sh, s, "MPN", mpn)
                 if note:
                     set_prop(sh, s, "Note", note)
-            if ref in ("J30", "J31", "J32", "J33", "J34", "J35"):
-                sh.prop(s, "Footprint")[2] = ""  # land/socket footprint still to be drawn from the module drawing
+            if ref in MODULE_FP:
+                sh.prop(s, "Footprint")[2] = MODULE_FP[ref]
         sh.save()
 
 
@@ -339,8 +349,8 @@ def buck_en_pullups(sh, lib):
     for ref, rref in (("J33", "R50"), ("J34", "R51")):
         s = sh.symbol(ref)
         pos = sh.pin_positions(s)
-        en = pos["3"][0]
-        vin = pos["7"][0]
+        en = pos["1"][0]
+        vin = pos["5"][0]
         # vertical wire that feeds both VIN pins
         if vin_x is None:
             best = None
@@ -360,7 +370,7 @@ def buck_en_pullups(sh, lib):
         else:
             sh.add_wire((vin_x, p2[1]), (vin_x, vy1))
             sh.add_junction((vin_x, vy1))
-        for pin in ("1", "5"):  # PG (open-drain output) and VRP: unused
+        for pin in ("2", "3"):  # PG (open-drain output) and VRP: unused
             sh.add_noconnect(pos[pin][0])
         # value text off the bottom pins
         at = find(s, "at")
@@ -395,8 +405,8 @@ def root_additions(sh, lib, root_uuid):
     sh.add_text("Holes isolated by default; fit R60 to ground the chassis.", 40.64, 189.23, 1.0, False)
     sh.add_block("PLUG-IN MODULES (BOM ONLY)", 101.6, 150, 154, 202)
     for i, (ref, val, man, mpn) in enumerate(MODULES_BOM):
-        s = sh.add_symbol(lib, "Module_BOM", ref, val, 127.0, 158.75 + i * 5.08, on_board=False,
-                          ref_off=(-13.97, 0.0), val_off=(0, 0), fields={"Manufacturer": man, "MPN": mpn})
+        s = sh.add_symbol(lib, "Module_BOM", ref, val, 133.35, 158.75 + i * 5.08, on_board=False,
+                          ref_off=(-19.05, 0.0), val_off=(0, 0), fields={"Manufacturer": man, "MPN": mpn})
         for pname in ("Reference", "Value"):
             eff = find(sh.prop(s, pname), "effects")
             sz = find(find(eff, "font"), "size")

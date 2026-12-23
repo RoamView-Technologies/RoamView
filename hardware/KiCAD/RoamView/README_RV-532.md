@@ -93,7 +93,8 @@ Circuit notes (datasheet SLUSBV4D):
   3. In BQSTUDIO set: 3 cells, chemistry ID of the chosen cells, design capacity, protections, FET control, and the GPIO alert mapping. The settings are in data flash and can be changed later.
   4. Refit both shunts.
 - **Thresholds:** OCD and SCD below the pack's own 7 A protection, OCC about 3 A (the charger gives 2.2 A), cell OV 4.20-4.25 V, UV about 3.0 V.
-- **Open:** cell model (needed for the chemistry ID and capacity); RSM package exposed-pad size vs the VQFN-32 4x4 footprint.
+- **Footprint:** `RoamView:TI_RSM0032A_VQFN-32_EP1.4x1.4mm`, from the Ultra Librarian part, checked against TI drawing RSM0032A. It has no thermal vias; add them to pad 33 (BATT-) in layout.
+- **Open:** cell model (needed for the chemistry ID and capacity).
 
 ## Dock side (RV-600, off-board)
 
@@ -130,15 +131,23 @@ Plug-in modules are now drawn as the socket or land on the PCB (reference J). Th
 
 | Old | Now | Socket / land | Module (BOM only) |
 |---|---|---|---|
-| U1 | J30 | 6-pin socket + 2-pin terminal land | A10 Adafruit 4226 INA260, pack 0x40 |
+| U1 | J30 | 1x8 header + 2 terminal holes | A10 Adafruit 4226 INA260, pack 0x40 |
 | U2 | J31 | same | A11 Adafruit 4226 INA260, motor 0x41 |
 | U6 | J32 | same | A12 Adafruit 4226 INA260, charge 0x44 |
 | U3 | J33 | 2x6 socket | A13 Pololu D36V50F5 (#4091) |
 | U4 | J34 | 2x6 socket | A14 Pololu D36V50F5 (#4091) |
 | D3 | J35 | 4-pad land | A15 Pololu #5382 |
-| U8 | J36 | 2x 1x19 sockets | A16 ESP32-WROOM-32E dev board |
+| U8 | J36 | dev board soldered by its pins | A16 ESP32-WROOM-32E dev board |
 
-The J30-J35 footprints are left empty: draw them from the module drawings in `datasheets/KiCAD/` before layout. The D36V50F5 column order (PG, EN, VRP, VIN, GND, VOUT) is read from the Pololu drawing; confirm it on the board silkscreen.
+All module footprints are drawn by `tools/make_footprints.py` from the makers' files (Pololu drawings, STEP models and labelled pictures; Adafruit's Eagle board; Littelfuse's drawing) and live in `RoamView.pretty`.
+
+- **D36V50F5 (J33, J34):** columns are EN/PG, VRP, VIN, GND, GND, VOUT. Pad 1 is EN (edge row), pad 2 is PG (inner row). An earlier version had VIN one column off, on a GND pin; fixed 2026-12-23. The module already pulls EN up to VIN with 100 k, so R50/R51 are optional.
+- **INA260 (J30-J32):** the current goes through the two terminal holes. Fit about 1 mm wire posts there; header or socket pins alone are not enough for J30 and J31.
+- **#5382 (J35):** four plated slots; solder short pins or thick wire through both boards.
+- **ESP32 (J36):** the right pin row is drilled twice, for 22.86 and 25.4 mm boards. Use the row the board reaches and leave the other empty.
+- **Fuses (F1-F4):** two Littelfuse 01000057 clips per fuse.
+
+Before ordering the PCB, print it at 1:1 and lay the real modules on it.
 
 ### Connectors (#20, #21)
 
@@ -202,11 +211,7 @@ The connector pin numbers changed on J5, J9-J13, J19-J23, J24 and J202. Cables m
 ### Part numbers (#6)
 
 Every part that is not a resistor, capacitor or inductor now has Manufacturer and MPN fields (fuses list holder + insert). Still to confirm, also marked in each symbol's Note field:
-- module socket/land footprints (J30-J35) and the ESP32 socket row spacing (J36);
-- D36V50F5 column order;
-- the Littelfuse 01000057Z holder against the fuse footprint;
 - the GY-521 board (no single manufacturer);
-- the ESP32 dev board itself (third party).
 
 ### Mounting holes (#9)
 
@@ -235,8 +240,8 @@ On the Pi (Linux, not real-time), add about 0.1-1 ms typical and up to about 10 
 
 - **E-stop sense current (fixed 2026-12-09):** R42 is now 560 R, so J13 (ESTOP_SNS) passes about 5.9 mA, above the ECS-22 minimum of 3 V / 5 mA (spec A31250). J25 (the #2804 supply, about 100 mA at 5 V) was already fine.
 
-- **ESP32 board:** J36 uses the DevKitC V4 footprint, 22.86 mm (0.9 in) row spacing. The CAD BOM lists a generic ESP32-WROOM-32E USB-C board on a 38-pin expansion carrier with 25.4 mm spacing.
+- **ESP32 board:** J36 follows the DevKitC V4 pin order and fits 22.86 or 25.4 mm rows. The CAD BOM lists a generic ESP32-WROOM-32E USB-C board; it is soldered straight into RV-532, so the RV-522 expansion carrier is no longer needed.
   - esptool (2026-12-09) confirms the chip only: ESP32-D0WD-V3 rev v3.1, 4 MB flash (maker ID 0x5E), 3.3 V flash, no PSRAM.
   - The flash maker and the crystal warning point to a third-party board, not an Espressif DevKitC.
-  - Measure the pin-row spacing with calipers before layout. Header pin order is the standard 38-pin layout either way.
-- **Module footprints:** the footprints for the INA260, bucks, ideal diode and connectors are pin-header placeholders in symbol pin order. Check them against the breakout drawings.
+  - The board is a geeekus 38-pin ESP32 (USB-C). All 38 silkscreen labels match J36 (photo, 2026-12-23). The photo suggests 22.86 mm rows; confirm with a 1:1 print, then the unused row can be removed.
+- **Module footprints:** drawn 2026-12-23; not yet test-fitted with the real modules.

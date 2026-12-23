@@ -6,7 +6,7 @@ References below are the rev 1.0 designators.
 
 | Ref | Part | Documents |
 |---|---|---|
-| U201 | TI BQ76942 battery monitor/protector | `bq76942.pdf`, `KiCAD/TI_BQ76942_technical_reference_manual.pdf` (SLUUBY1B) |
+| U201 | TI BQ40Z80 gauge + protector (2-6S) | `KiCAD/TI_BQ40Z80_datasheet.pdf` (SLUSBV4D). Previous choice BQ76942: `bq76942.pdf`, `KiCAD/TI_BQ76942_technical_reference_manual.pdf` |
 | J203 | TI EV2400 (OTP programmer) | `KiCAD/TI_EV2400_user_guide.pdf` |
 | Q201, Q202 | Infineon BSC010N04LS | `KiCAD/Infineon_BSC010N04LS_datasheet.pdf` (Rev 2.0, Farnell copy; check infineon.com for the current one) |
 | Q203 | BCX56-16 | `KiCAD/Nexperia_BCX56_datasheet.pdf` |
@@ -18,15 +18,15 @@ References below are the rev 1.0 designators.
 | D4 | SS14 | `KiCAD/Vishay_SS12-SS16_datasheet.pdf` |
 | R207 | Vishay WSL2512 1 mOhm shunt | `KiCAD/Vishay_WSL_shunt_datasheet.pdf` |
 | RT201, pack NTC on J202 | Semitec 103AT | `KiCAD/Semitec_AT_thermistor.pdf` |
-| U1, U2, U6 | Adafruit INA260 breakout (#4226) | `KiCAD/TI_INA260_datasheet.pdf`, `KiCAD/Adafruit_INA260_breakout_guide.pdf` (schematic and pinout inside) |
-| U3, U4 | Pololu D36V50F5 buck (#4091) | `KiCAD/Pololu_D36V50Fx_regulator_dimensions.pdf`; no schematic published, https://www.pololu.com/product/4091 |
+| A10-A12 in J30-J32 | Adafruit INA260 breakout (#4226) | `KiCAD/TI_INA260_datasheet.pdf`, `KiCAD/Adafruit_INA260_breakout_guide.pdf` (schematic and pinout inside) |
+| A13, A14 in J33, J34 | Pololu D36V50F5 buck (#4091) | `KiCAD/Pololu_D36V50Fx_regulator_dimensions.pdf`; no schematic published, https://www.pololu.com/product/4091 |
 | U5 | Diodes AP2112K-3.3 | `KiCAD/Diodes_AP2112_datasheet.pdf` |
-| U8 | ESP32-WROOM-32E dev board | `esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf`, `KiCAD/Espressif_ESP32-DevKitC-V4_schematic.pdf` (reference design; the team's board is third-party) |
+| A16 in J36 | ESP32-WROOM-32E dev board | `esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf`, `KiCAD/Espressif_ESP32-DevKitC-V4_schematic.pdf` (reference design; the team's board is third-party) |
 | U9 | TI SN74AHCT1G125 | `KiCAD/TI_SN74AHCT1G125_datasheet.pdf` |
 | U10 | TI TCA9534 | `KiCAD/TI_TCA9534_datasheet.pdf` |
 | U601 | Microchip MCP1703A | `KiCAD/Microchip_MCP1703A_datasheet.pdf` |
 | U602 | TI DRV5032 | `drv5032.pdf` |
-| D3 | Pololu #5382 ideal diode | `KiCAD/Pololu_5382_reverse_voltage_protectors.pdf`, `KiCAD/TI_LM74700-Q1_datasheet.pdf` (controller IC) |
+| A15 on J35 | Pololu #5382 ideal diode | `KiCAD/Pololu_5382_reverse_voltage_protectors.pdf`, `KiCAD/TI_LM74700-Q1_datasheet.pdf` (controller IC) |
 | A1, J6, J8 | DFRobot DFR0601 motor driver | `KiCAD/DFRobot_DFR0601_dimensions.png`; no PDF published, https://wiki.dfrobot.com/DFR0601 |
 | A2, J26, J27 | Pololu #2804 RC switch with relay | `KiCAD/Pololu_RC_Switch_users_guide.pdf` (2015 PDF, RobotShop mirror; current HTML https://www.pololu.com/docs/0J60), `KiCAD/Pololu_2804_RC_switch_relay_schematic.pdf`, `KiCAD/Pololu_2804_RC_switch_relay_dimensions.pdf`, `KiCAD/Omron_G5LE_relay_datasheet.pdf` |
 | A3-A6, J19-J22 | Pololu #3692 VL53L4CD carrier | `KiCAD/ST_VL53L4CD_datasheet.pdf`, `KiCAD/Pololu_3692_VL53Lx_carrier_schematic.pdf`, `KiCAD/Pololu_3692_VL53Lx_carrier_dimensions.pdf` |
@@ -49,7 +49,7 @@ Not on the schematic: `Belago1.1_DS000676_1-00.pdf`, `RP-008151-DS-1-camera-modu
 `K1 Relay Panasonic CB1aF-P-12V (ACB32101)/` folder (K1 was replaced by the #2804; the folder holds a Mascot 5180 manual).
 
 Battery: the BOM pack (11.1 V 5200 mAh 3S2P, Best Buy model 23148, LG ICR18650-B4, 7 A protection) has no balance lead;
-the BQ76942 needs one (see `hardware/KiCAD/RoamView/README_RV-532.md`).
+the BQ40Z80 needs one (see `hardware/KiCAD/RoamView/README_RV-532.md`).
 
 ## OAK-D Pro W (Luxonis)
 - File: `KiCAD/Luxonis_OAK-D-Pro_DM9098_datasheet.pdf` (from https://github.com/luxonis/oak-hardware/tree/master/DM9098_OAK-D-Pro/Datasheet)

@@ -1,0 +1,164 @@
+(footprint "Pololu_5380-5383_RVP01A"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Pololu 10A/12A reverse voltage protector (rvp01a), 12.7 x 7.62 mm, 4 slots. Pad 1 VIN, 2 GND, 3 VOUT, 4 GND. Bottom side is flat")
+	(tags "Pololu 5382 ideal diode")
+	(property "Reference" "REF**"
+		(at 0 -5.1 0)
+		(layer "F.SilkS")
+		(uuid "a1574045-40d8-42a7-8f7a-a8f4d77cf381")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Pololu_5380-5383_RVP01A"
+		(at 0 5.1 0)
+		(layer "F.Fab")
+		(uuid "b1ef9440-2bd1-4372-bab5-93e4ad6993c2")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "bb596f94-6156-47a4-83ea-d253f7bb2f09")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "73042bdc-d1a0-4e58-80ba-6add4cc34e5c")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -6.47 -3.93)
+		(end 6.47 3.93)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "ca7749d0-6d52-46ba-a65d-e75fde22444c")
+	)
+	(fp_rect
+		(start -6.85 -4.31)
+		(end 6.85 4.31)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "e39526e4-44d0-468d-bfea-55d6553da1da")
+	)
+	(fp_rect
+		(start -6.35 -3.81)
+		(end 6.35 3.81)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "02c876ad-cfd3-4603-a2cc-954f1dcf6c92")
+	)
+	(fp_text user "IN"
+		(at -2.6 -1.905 0)
+		(layer "F.SilkS")
+		(uuid "fc3684ae-cb34-4f46-9dbf-244d8feab731")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "GND"
+		(at -2.6 1.905 0)
+		(layer "F.SilkS")
+		(uuid "478d00da-aa48-4747-b805-0c00b17ac95b")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "OUT"
+		(at 2.6 -1.905 0)
+		(layer "F.SilkS")
+		(uuid "38c25b3f-c7b4-4f1f-bc48-ee97ba90fb9b")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "GND"
+		(at 2.6 1.905 0)
+		(layer "F.SilkS")
+		(uuid "019828de-6cde-4dd7-ac09-0db7eaff66ca")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "1" thru_hole rect
+		(at -5.08 -1.905)
+		(size 2 3.2)
+		(drill oval 1.15 2.42)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "8ca148c0-7d29-4430-ad70-c5fe431ee50b")
+	)
+	(pad "2" thru_hole oval
+		(at -5.08 1.905)
+		(size 2 3.2)
+		(drill oval 1.15 2.42)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "2674a167-ba41-42d2-a5fb-5e6ef3ba8877")
+	)
+	(pad "3" thru_hole oval
+		(at 5.08 -1.905)
+		(size 2 3.2)
+		(drill oval 1.15 2.42)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "325d826a-1325-4e04-9c1d-9e28d8b3e273")
+	)
+	(pad "4" thru_hole oval
+		(at 5.08 1.905)
+		(size 2 3.2)
+		(drill oval 1.15 2.42)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "32f586c2-f33f-4983-9121-2fdb90583a4e")
+	)
+	(embedded_fonts no)
+)

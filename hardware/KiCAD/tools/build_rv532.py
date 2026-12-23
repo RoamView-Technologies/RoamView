@@ -869,11 +869,11 @@ def bms_sheet(lib):
        "28": None, "23": "BATT-", "18": "BQ_SDA", "19": "BQ_SCL", "20": "BQ_LEDA", "21": "BQ_LEDB",
        "22": "BQ_LEDC", "15": "BMS_ALERT", "16": "BATT-", "17": "BATT-",
        "7": None, "14": None, "27": None},
-      footprint="Package_DFN_QFN:VQFN-32-1EP_4x4mm_P0.4mm_EP2.8x2.8mm", datasheet=BQDS,
+      footprint="RoamView:TI_RSM0032A_VQFN-32_EP1.4x1.4mm", datasheet=BQDS,
       description="TI BQ40Z80 2-6S gauge (Impedance Track: SOC, remaining capacity, SOH) and protector. "
                   "SMBus 0x0B, 100 kHz, clock stretching. Settings in data flash (reprogrammable) via "
                   "BQSTUDIO + EV2400: 3 cells, chemistry ID, design capacity, FET control. "
-                  "Pin 15 (DISP/GPIO, open drain) is mapped as the alert output. Verify the RSM pad size.")
+                  "Pin 15 (DISP/GPIO, open drain) is mapped as the alert output.")
 
     # programming header (EV2400 + BQSTUDIO): data flash, written before the first power-up
     sh.add_block("PROGRAMMING: EV2400 HEADER + SMBus ISOLATION JUMPERS", 304, 124, 410, 175)
@@ -1346,14 +1346,14 @@ def root_sheet(pages, lib):
     texts.append(("HOW TO READ THIS SCHEMATIC", 15.24, y, 1.5, True))
     col1 = [
         "Reference designators: letter = kind of part, number = which one.",
-        "  U   integrated circuit or plug-in module (U8 ESP32, U201 BQ40Z80, U1/U2/U6 INA260 current sensors)",
-        "  J   connector: a cable or off-board part plugs in here (J1 battery XT60, J8 motor driver cable)",
+        "  U   integrated circuit, soldered on this PCB (U201 BQ40Z80 battery gauge, U10 I/O expander, U5 3.3 V regulator)",
+        "  J   connector: a cable or off-board part plugs in here (J1 battery XT60; J30-J36 module sockets)",
         "  JP  jumper: removable shunt linking two pins (JP201/JP202 isolate the BMS for programming)",
         "  F   fuse          R   resistor          RT  thermistor (resistor that senses temperature)",
-        "  C   capacitor     D   diode, Zener or TVS (D3 is the Pololu ideal-diode module)",
+        "  C   capacitor     D   diode, Zener or TVS",
         "  Q   transistor / MOSFET switch",
-        "  A   off-board module, drawn to show its wiring, NOT soldered on this PCB",
-        "      (A1 DFR0601 motor driver, A2 #2804 relay, A3-A6 cliff sensors, A7 MPU-6050 IMU)",
+        "  A   bought module. A1-A7 connect by cable; A10-A16 plug into or mount on J30-J36",
+        "      (A1 DFR0601, A2 #2804 relay, A3-A6 cliff sensors, A7 IMU, A10-A12 INA260, A16 ESP32)",
         "  M   motor (M1 left, M2 right, Pololu #4754 with encoder)",
         "  #PWR, #FLG  ground symbols and checking flags, not real parts",
         "Numbering: 1-99 Power and ESP32 IO sheets, 2xx BMS, 3xx Docking (robot), 6xx RV-600 dock board.",

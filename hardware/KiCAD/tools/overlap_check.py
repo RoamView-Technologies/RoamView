@@ -182,7 +182,7 @@ def check(path):
             continue
         A = shrink(ba)
         for bb, ob, db, anc_b in texts[i + 1:]:
-            if oa != ob and hit(A, shrink(bb)):
+            if db and hit(A, shrink(bb)):
                 issues.append("text/text: %s  <>  %s" % (da, db))
         for bb, ob, db in bodies + psyms:
             if oa != ob and hit(A, shrink(bb, 0.1)):

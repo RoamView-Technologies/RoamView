@@ -1,0 +1,303 @@
+(footprint "Adafruit_4226_INA260"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Adafruit INA260 breakout 4226, 22.86 x 22.86 mm. 1x8 header VCC GND SCL SDA ALERT VBUS VIN+ VIN- plus two 5.08 mm terminal holes that carry the current (fit wire posts)")
+	(tags "Adafruit 4226 INA260")
+	(property "Reference" "REF**"
+		(at 8.89 -21.6 0)
+		(layer "F.SilkS")
+		(uuid "8fd4cee1-1818-45bf-a223-e5c756c456ab")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Adafruit_4226_INA260"
+		(at 8.89 4 0)
+		(layer "F.Fab")
+		(uuid "a2d97d62-c926-49b6-9e5a-2320def07503")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "07dcf219-3a1f-4073-be41-96a79f6fc979")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "7012fda2-306c-4c5f-90c5-d02d236a154a")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -2.66 -20.44)
+		(end 20.44 2.66)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "86c2d53d-7834-407e-a7f6-e19c9869512e")
+	)
+	(fp_rect
+		(start -3.04 -20.82)
+		(end 20.82 3.04)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "f709468d-733e-4cb9-858c-b47b1d53668b")
+	)
+	(fp_rect
+		(start -2.54 -20.32)
+		(end 20.32 2.54)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "7b29bdc0-41ef-4fb5-a1d0-bbbd31273aea")
+	)
+	(fp_text user "VCC"
+		(at 0 -1.9 0)
+		(layer "F.SilkS")
+		(uuid "7f9dc089-28bd-4cf3-8790-82aff6dcdf0d")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "GND"
+		(at 2.54 -1.9 0)
+		(layer "F.SilkS")
+		(uuid "e768c295-85bb-445c-bc67-64ede82e51e3")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "SCL"
+		(at 5.08 -1.9 0)
+		(layer "F.SilkS")
+		(uuid "e18d91b4-18e7-47e3-8f08-35d0ac6338ca")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "VIN+"
+		(at 6.35 -14.3 0)
+		(layer "F.SilkS")
+		(uuid "d60ee5c9-4b03-4804-b7d6-7ac35ba804e9")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "SDA"
+		(at 7.62 -1.9 0)
+		(layer "F.SilkS")
+		(uuid "9a9e6fad-e9cb-4a03-a4cd-5092c98b5ee0")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "Adafruit INA260"
+		(at 8.89 -8 0)
+		(layer "F.SilkS")
+		(uuid "da11997b-1be3-44c5-ae23-be5c9b73cb0f")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "ALR"
+		(at 10.16 -1.9 0)
+		(layer "F.SilkS")
+		(uuid "1e5eb858-5c01-40d3-a62f-8a11e6338b16")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "VIN-"
+		(at 11.43 -14.3 0)
+		(layer "F.SilkS")
+		(uuid "28aff7c0-9b3f-404f-b5d7-69c3148752e8")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "VB"
+		(at 12.7 -1.9 0)
+		(layer "F.SilkS")
+		(uuid "811ab3d1-e5a0-40b3-a49c-a9eb714cf4e6")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "V+"
+		(at 15.24 -1.9 0)
+		(layer "F.SilkS")
+		(uuid "3a2e1e04-1242-4118-b37c-1b1344261f89")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "V-"
+		(at 17.78 -1.9 0)
+		(layer "F.SilkS")
+		(uuid "bb003f7d-8b05-46d9-b7ed-26a506b22441")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "" np_thru_hole circle
+		(at 0 -17.78)
+		(size 2.7 2.7)
+		(drill 2.7)
+		(layers "*.Cu" "*.Mask")
+		(uuid "d55b0bcd-0822-43c9-8a9f-1219004ea1f4")
+	)
+	(pad "" np_thru_hole circle
+		(at 17.78 -17.78)
+		(size 2.7 2.7)
+		(drill 2.7)
+		(layers "*.Cu" "*.Mask")
+		(uuid "32b9ff74-36f2-4cfc-bb2a-8b01f69b7065")
+	)
+	(pad "1" thru_hole circle
+		(at 6.35 -16.51)
+		(size 2.8 2.8)
+		(drill 1.4)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "d129c96e-bf9a-4d30-b22b-4e431726966c")
+	)
+	(pad "1" thru_hole circle
+		(at 15.24 0)
+		(size 1.75 1.75)
+		(drill 1.05)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "992464bb-717f-40f1-9bb6-6857f0c0a0d4")
+	)
+	(pad "2" thru_hole circle
+		(at 11.43 -16.51)
+		(size 2.8 2.8)
+		(drill 1.4)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "cc3e7b02-81d8-4631-9b42-c8d6a526ca62")
+	)
+	(pad "2" thru_hole circle
+		(at 17.78 0)
+		(size 1.75 1.75)
+		(drill 1.05)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "8edeae64-00c6-4cbe-972d-b57039a5cb35")
+	)
+	(pad "3" thru_hole rect
+		(at 0 0)
+		(size 1.75 1.75)
+		(drill 1.05)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "dc3c5f91-0b65-4ae0-855b-bd70b5691254")
+	)
+	(pad "4" thru_hole circle
+		(at 2.54 0)
+		(size 1.75 1.75)
+		(drill 1.05)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "197c40de-e59c-4033-9294-9c85df3b9b8c")
+	)
+	(pad "5" thru_hole circle
+		(at 5.08 0)
+		(size 1.75 1.75)
+		(drill 1.05)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "b483b517-e774-4c47-9f36-90b8136b85c1")
+	)
+	(pad "6" thru_hole circle
+		(at 7.62 0)
+		(size 1.75 1.75)
+		(drill 1.05)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "42fe374a-c382-452a-9146-ae5d1cc10345")
+	)
+	(pad "7" thru_hole circle
+		(at 10.16 0)
+		(size 1.75 1.75)
+		(drill 1.05)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "3c728931-308b-4991-af5d-476dbe74afae")
+	)
+	(pad "8" thru_hole circle
+		(at 12.7 0)
+		(size 1.75 1.75)
+		(drill 1.05)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "d761fa02-3e7a-43d2-be0b-076be9988fe1")
+	)
+	(embedded_fonts no)
+)

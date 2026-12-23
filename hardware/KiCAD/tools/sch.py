@@ -1,6 +1,7 @@
 """Edit KiCad 10 schematic files in place: remove parts with their wiring, add parts,
 labels, wires and blocks. Coordinates are in mm, schematic frame (y down)."""
 
+import itertools
 import math
 import uuid as _uuid
 
@@ -8,6 +9,7 @@ import sexpr
 from sexpr import Sym, find, findall
 
 GRID = 1.27
+_PWR_SEQ = itertools.count()
 import os
 
 FORCE_ON_BOARD = os.environ.get("RV_FORCE_ON_BOARD") == "1"
@@ -373,13 +375,7 @@ class Sheet:
         return sym
 
     def add_power(self, lib, name, x, y, rot=0):
-        n = len(
-            [
-                s
-                for s in self.items("symbol")
-                if find(s, "lib_id")[1].endswith(":" + name)
-            ]
-        )
+        n = next(_PWR_SEQ)  # one sequence for all sheets, so references stay unique
         ref = "#PWR%04d" % (9000 + n) if name != "PWR_FLAG" else "#FLG%04d" % (9000 + n)
         voff = {0: (0, 3.81), 180: (0, -3.81), 90: (3.81, 0), 270: (-3.81, 0)}[rot]
         s = self.add_symbol(
