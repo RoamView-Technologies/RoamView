@@ -89,6 +89,7 @@ SYMBOLS = [
 ]
 VARIANTS = [  # (base, new name, pin-number mapping)
     ("Conn_R_02", "Conn_R_02_GND1", {"1": "2", "2": "1"}),
+    ("Conn_L_02", "Conn_L_02_GND1", {"1": "2", "2": "1"}),
     ("Conn_R_04", "Conn_R_04_GND1", {"1": "2", "2": "1"}),
     ("Conn_R_04", "Conn_R_04_Qwiic", {"1": "2", "2": "1", "3": "4", "4": "3"}),
     ("Conn_R_05", "Conn_R_05_GND1", {"1": "2", "2": "1"}),
@@ -174,7 +175,7 @@ PARTS = {
     "R207": ("Vishay", "WSL25121L000FEA", None, ""),
     "RT201": ("Murata", "NCP21XH103J03RA", None, "B = 3380 K; set in the gauge data flash"),
     # fuses: holder + insert
-    "F1": ("Littelfuse", "2x 01000057Z + 0287007.5PXCN", None, "2 clips per fuse"),
+    "F1": ("Littelfuse", "2x 01000057Z + 028707.5PXCN", None, "2 clips per fuse"),
     "F2": ("Littelfuse", "2x 01000057Z + 0287005.PXCN", None, "2 clips per fuse"),
     "F3": ("Littelfuse", "2x 01000057Z + 0287005.PXCN", None, "2 clips per fuse"),
     "F4": ("Littelfuse", "2x 01000057Z + 0287003.PXCN", None, "2 clips per fuse"),
@@ -204,6 +205,7 @@ SOCKETS = {
     },
 }
 CONN_VARIANTS = {  # ref -> new lib symbol (pin numbers remapped, positions unchanged)
+    "J1": "Conn_R_02_GND1", "J6": "Conn_L_02_GND1",  # KiCad AMASS XT60/XT30 footprints: pad 1 = minus, pad 2 = plus
     "J9": "Conn_R_04_GND1", "J10": "Conn_R_04_GND1",
     "J11": "Conn_R_02_GND1", "J12": "Conn_R_02_GND1", "J13": "Conn_R_02_GND1",
     "J19": "Conn_R_05_GND1", "J20": "Conn_R_05_GND1", "J21": "Conn_R_05_GND1", "J22": "Conn_R_05_GND1",

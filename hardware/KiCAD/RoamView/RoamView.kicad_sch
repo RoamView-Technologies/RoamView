@@ -860,7 +860,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "97b15b73-e3ff-4385-827a-72e119fab16d")
+		(uuid "80d8882e-fbbd-49ae-967a-36741a445847")
 	)
 	(text "Power: PACK+ in, main fuse, INA260 x2, Pololu #2804 relay + E-stop, 5 V / 3.3 V regulators."
 		(exclude_from_sim no)
@@ -871,7 +871,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "8ed41596-866a-4aad-8845-6fd9ddb77b22")
+		(uuid "81a7d4b9-be78-4fe0-a605-32791a6dbea9")
 	)
 	(text "ESP32: DevKit, DFR0601 + 37D #4754 motors, encoders, bumpers, E-stop sense, Pi UART, I2C (4x Pololu #3692, MPU-6050)."
 		(exclude_from_sim no)
@@ -882,7 +882,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "c42b9a2a-ac98-400d-bd99-e5d6deccab3f")
+		(uuid "9e336010-68f0-4bfd-9f6f-07140cf49dc5")
 	)
 	(text "BMS: BQ40Z80 3S gauge (charge %) + protector, FETs, shunt, programming header. Docking: charge input, charge-voltage detect, RV-600 dock side."
 		(exclude_from_sim no)
@@ -893,7 +893,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "1bc7ac8d-e9b6-49e0-a463-2e668ad283ae")
+		(uuid "b427c7a9-2d73-4eeb-ba7d-a6b5f4006050")
 	)
 	(text "HOW TO READ THIS SCHEMATIC"
 		(exclude_from_sim no)
@@ -905,7 +905,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "e149a878-1876-4fdb-b072-7320a37af2a4")
+		(uuid "81774453-e2d8-49b0-841c-a21b6430dc7f")
 	)
 	(text "Reference designators: letter = kind of part, number = which one."
 		(exclude_from_sim no)
@@ -917,7 +917,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "d369a964-3391-4def-a767-09bea8297c9c")
+		(uuid "877c2734-8b28-4d51-b328-2cb7e03a6388")
 	)
 	(text "  U   integrated circuit, soldered on this PCB (U201 BQ40Z80 battery gauge, U10 I/O expander, U5 3.3 V regulator)"
 		(exclude_from_sim no)
@@ -928,7 +928,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "9e2cc927-0181-4ce6-ae77-85ada2057ff2")
+		(uuid "f12a9d5b-c9dd-40b1-9a7d-36f11f17cac2")
 	)
 	(text "  J   connector: a cable or off-board part plugs in here (J1 battery XT60; J30-J36 module sockets)"
 		(exclude_from_sim no)
@@ -939,7 +939,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "ff26b720-b264-4a79-94a5-fb03df4e70e2")
+		(uuid "6fae4186-8756-4b4c-bb5f-5c2920302858")
 	)
 	(text "  JP  jumper: removable shunt linking two pins (JP201/JP202 isolate the BMS for programming)"
 		(exclude_from_sim no)
@@ -950,7 +950,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "e429c2e4-81f5-4330-89c8-da895892e09c")
+		(uuid "4e98750f-e29e-492c-9007-ab2d9caef696")
 	)
 	(text "  F   fuse          R   resistor          RT  thermistor (resistor that senses temperature)"
 		(exclude_from_sim no)
@@ -961,7 +961,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "de54c274-7f86-4669-b674-98fac8fc42c2")
+		(uuid "66dacb9d-84f0-497a-b433-2032702eec00")
 	)
 	(text "  C   capacitor     D   diode, Zener or TVS"
 		(exclude_from_sim no)
@@ -972,7 +972,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "810dbced-9d64-424b-b06b-f91ac61a59ae")
+		(uuid "328f06a7-f3bd-436e-8ad5-14536aa56613")
 	)
 	(text "  Q   transistor / MOSFET switch"
 		(exclude_from_sim no)
@@ -983,7 +983,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "9bf0c292-f51c-4208-b846-4a1777ec0fa3")
+		(uuid "24f2b003-a235-4978-b4c2-df8a16b3f047")
 	)
 	(text "  A   bought module. A1-A7 connect by cable; A10-A16 plug into or mount on J30-J36"
 		(exclude_from_sim no)
@@ -994,7 +994,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "a4b1bf42-0c15-42f2-b42d-4490e583c2de")
+		(uuid "1c1d74b8-88dd-4d83-a0f3-83dc30290c67")
 	)
 	(text "      (A1 DFR0601, A2 #2804 relay, A3-A6 cliff sensors, A7 IMU, A10-A12 INA260, A16 ESP32)"
 		(exclude_from_sim no)
@@ -1005,7 +1005,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "23070d91-820a-48a6-8759-3d30ef62b0cb")
+		(uuid "5f99439b-4626-43b2-9201-46f946f00d6b")
 	)
 	(text "  M   motor (M1 left, M2 right, Pololu #4754 with encoder)"
 		(exclude_from_sim no)
@@ -1016,7 +1016,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "87c8b623-357f-4081-89ad-89b14f755e9a")
+		(uuid "7643865c-89d4-4ca8-bd59-b3c7caf5c56c")
 	)
 	(text "  #PWR, #FLG  ground symbols and checking flags, not real parts"
 		(exclude_from_sim no)
@@ -1027,7 +1027,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "9928f5fe-e295-463c-929f-7e3686b7d2f3")
+		(uuid "cdc0e678-0ee4-42d2-91b9-e7c3d6621ec7")
 	)
 	(text "Numbering: 1-99 Power and ESP32 IO sheets, 2xx BMS, 3xx Docking (robot), 6xx RV-600 dock board."
 		(exclude_from_sim no)
@@ -1038,7 +1038,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "ed6911fc-4b04-49da-a1d5-183c986e69f4")
+		(uuid "fc1912c6-ebe4-427b-9aaf-acd85d4b8cf0")
 	)
 	(text "Values: 10k = 10 000 ohm, 100R = 100 ohm, 1m = 0.001 ohm; 100nF, 2.2uF = capacitance."
 		(exclude_from_sim no)
@@ -1049,7 +1049,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "6396d912-03c6-48cd-8b81-27d4d7cd7fd8")
+		(uuid "4399de9f-46c5-4f2b-bf60-a1fdf9e44c00")
 	)
 	(text "Symbols and labels:"
 		(exclude_from_sim no)
@@ -1061,7 +1061,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "415f275e-aec8-458c-8d54-903847304ba6")
+		(uuid "04c8a7b7-01a8-41c7-a544-81760b382e2d")
 	)
 	(text "  Plain text on a wire (PWM_L): net name. Same name on the same sheet = same wire."
 		(exclude_from_sim no)
@@ -1072,7 +1072,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "150b87f2-8a87-427c-8b49-93cf4ac83e86")
+		(uuid "0c83e9c2-c7c2-40e5-a60d-7923e235b05a")
 	)
 	(text "  Name in a box with a point (+3V3_S, SDA): global label, connects across ALL sheets."
 		(exclude_from_sim no)
@@ -1083,7 +1083,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "aa9d13a7-353f-425d-9078-d9064e121a38")
+		(uuid "1d5c51cd-c2ca-4545-be86-3dd3c9aa6cab")
 	)
 	(text "  Triangle pointing down: GND, 0 V."
 		(exclude_from_sim no)
@@ -1094,7 +1094,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "acf650ef-64f1-42f4-9e62-f9edbc92561c")
+		(uuid "fdb79d7d-8b4b-48c4-935e-5e7341d3fa74")
 	)
 	(text "  X on a pin end: intentionally not connected.  Big X over a part: DNP, do not fit."
 		(exclude_from_sim no)
@@ -1105,7 +1105,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "f08fea8c-5707-4c26-94f2-749d2450f8d1")
+		(uuid "b6dbf209-59cd-431f-809a-f9a408747886")
 	)
 	(text "  Dot where wires meet: connected. Wires crossing without a dot are NOT connected."
 		(exclude_from_sim no)
@@ -1116,7 +1116,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "c8525ee5-1cd2-4b74-a0f9-1fa04d783e18")
+		(uuid "93281699-83b6-4a04-8b6e-4809e0d5676a")
 	)
 	(text "  Dashed box: one function block; its title says what it does."
 		(exclude_from_sim no)
@@ -1127,7 +1127,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "8dcf79ec-c880-4bc7-b918-3f4dbb1c2507")
+		(uuid "2f3d2934-2a59-497e-ab8b-1052b93b3baa")
 	)
 	(text "  Small numbers at pins = pin numbers; names inside the body = pin functions."
 		(exclude_from_sim no)
@@ -1138,7 +1138,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "0b176b88-75f3-4fa1-b7b4-ec652739bdd2")
+		(uuid "9958f424-91e8-4192-8827-02dd4550ca56")
 	)
 	(text "Net names:"
 		(exclude_from_sim no)
@@ -1150,7 +1150,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "1b487545-dd9e-40dd-bb18-b955d946749d")
+		(uuid "81e5ca6f-8cd6-4bf4-a18e-c423bdccb948")
 	)
 	(text "  BATT+ / BATT-  raw battery     PACK+  battery after the BMS FETs     VBUS  after main switch"
 		(exclude_from_sim no)
@@ -1161,7 +1161,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "040f2174-dad4-4583-89a3-78b5fdf5db16")
+		(uuid "4dd45a00-8e76-48ab-b883-f9803c8148cd")
 	)
 	(text "  VMOT  motor supply after the relay     +5V_A  Pi 5     +5V_B  ESP32, sensors, OAK"
 		(exclude_from_sim no)
@@ -1172,7 +1172,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "f74ef1ce-2701-4195-a3fd-1f17eca496f1")
+		(uuid "05f3bcda-8b79-4529-8ccc-31267934efdc")
 	)
 	(text "  +3V3_S  3.3 V logic and sensors     _N at the end (DOCKED_N) = active low"
 		(exclude_from_sim no)
@@ -1183,7 +1183,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "d3f78505-d647-4f38-85b0-97a0b6862345")
+		(uuid "2036142b-97b7-4cbc-bc2e-d2b0091bd685")
 	)
 	(text "Part numbers and notes: each symbol's Description field, and README_RV-532.md."
 		(exclude_from_sim no)
@@ -1194,7 +1194,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "db551769-6614-458b-ad2d-9bb0e972ef5e")
+		(uuid "95f7f0a0-0469-4fa1-b9e8-a469e66ebaea")
 	)
 	(rectangle
 		(start 15.24 150)
@@ -1207,7 +1207,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "848b19c9-4104-458d-9114-5278faf764b4")
+		(uuid "a9c93f1f-8cec-4e70-a759-4bc889bbd6bf")
 	)
 	(text "MECHANICAL: M3 MOUNTING HOLES"
 		(exclude_from_sim no)
@@ -1219,7 +1219,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "665af99e-d83c-4422-b41e-a4a3d9232d86")
+		(uuid "ef3af040-4311-4139-8e26-043d7d4dd2ef")
 	)
 	(symbol
 		(lib_id "RoamView:MountingHole_Pad")
@@ -1231,7 +1231,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "3e444c44-e8fc-4709-b441-0f72f689607a")
+		(uuid "97e11b28-3dc3-448f-b476-a6ee024c0939")
 		(property "Reference" "H1"
 			(at 30.48 163.83 0)
 			(show_name no)
@@ -1310,7 +1310,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "37e5123e-7d35-4b26-b2f8-a40c5f967301")
+			(uuid "cf34bd6e-a3f4-42b9-a5b0-95836e3db46b")
 		)
 		(instances
 			(project "RoamView"
@@ -1330,7 +1330,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6c488c3f-3a9d-4786-bbaa-165c917c2d5c")
+		(uuid "c436c38a-56d4-4304-87aa-ec7848169f3e")
 	)
 	(label "MH_GND"
 		(at 27.94 171.45 270)
@@ -1340,7 +1340,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "4f8a24ed-f629-4ddc-b690-634926f4ccbd")
+		(uuid "e643a21b-adb3-40d2-9f86-43e6405f3381")
 	)
 	(symbol
 		(lib_id "RoamView:MountingHole_Pad")
@@ -1352,7 +1352,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "639f1b02-cb35-40c4-a0b7-0157e9b5b765")
+		(uuid "5894d790-be1e-497a-a06e-e18af5e7e119")
 		(property "Reference" "H2"
 			(at 45.72 163.83 0)
 			(show_name no)
@@ -1431,7 +1431,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "c8c22a74-18a0-41ec-a5a2-dcc6e463668d")
+			(uuid "b124aefc-8b9d-45be-aa6c-9e16ed110c8a")
 		)
 		(instances
 			(project "RoamView"
@@ -1451,7 +1451,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b5f0c900-f1a5-44c6-91ab-f067e7296c7a")
+		(uuid "b19b8784-96ac-48c0-84d4-bf5799b73fe8")
 	)
 	(label "MH_GND"
 		(at 43.18 171.45 270)
@@ -1461,7 +1461,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "e35ab0bb-1cce-4f18-ab29-08603b3d9f9a")
+		(uuid "22d038a0-08e9-4290-896b-85c205a6a8a2")
 	)
 	(symbol
 		(lib_id "RoamView:MountingHole_Pad")
@@ -1473,7 +1473,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "63392b1b-9824-4176-8913-8ba6de7bbd5a")
+		(uuid "09ff5f4a-1098-4d9c-af21-735b2ab4fead")
 		(property "Reference" "H3"
 			(at 60.96 163.83 0)
 			(show_name no)
@@ -1552,7 +1552,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "a90e1859-c9ac-4bd0-a795-8b4acddc2442")
+			(uuid "8f84b19e-13fa-4711-ba79-e3678529f1cb")
 		)
 		(instances
 			(project "RoamView"
@@ -1572,7 +1572,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "978b1bb1-2fd4-40cb-87fe-09ca0fab09ae")
+		(uuid "3ba31a0c-ab1e-4191-982b-3e6d1ba3a386")
 	)
 	(label "MH_GND"
 		(at 58.42 171.45 270)
@@ -1582,7 +1582,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "eae0f330-c163-4976-b300-ccdfa58c8630")
+		(uuid "ea99e68f-6547-463f-a5b0-1258c81adeb8")
 	)
 	(symbol
 		(lib_id "RoamView:MountingHole_Pad")
@@ -1594,7 +1594,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "65e646e1-2fbc-433b-9121-c56793ba7a46")
+		(uuid "e4d9db94-1753-4790-9de5-08d8aa564b8e")
 		(property "Reference" "H4"
 			(at 76.2 163.83 0)
 			(show_name no)
@@ -1673,7 +1673,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "24e44c4e-a851-4fcc-b0cf-b5f715da312f")
+			(uuid "d51e9b45-9016-4e7f-8cc4-9f8907253f0d")
 		)
 		(instances
 			(project "RoamView"
@@ -1693,7 +1693,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "59fb13a4-c981-4fb0-99c2-ba7e109c8bdc")
+		(uuid "57354c52-137a-4435-9a49-244602b036ef")
 	)
 	(label "MH_GND"
 		(at 73.66 171.45 270)
@@ -1703,7 +1703,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "2e0eeac5-ba74-487d-89e6-6676e5e6770b")
+		(uuid "809e4031-218d-437e-a662-ababbb9552c5")
 	)
 	(symbol
 		(lib_id "RoamView:R")
@@ -1715,7 +1715,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp yes)
-		(uuid "709117ae-0562-43b8-ab4e-4d20bf758745")
+		(uuid "5d405ad2-6f89-4a3e-8d5b-9f206a2f1cda")
 		(property "Reference" "R60"
 			(at 32.77 186.69 0)
 			(show_name no)
@@ -1772,10 +1772,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "6c79207a-5772-4ae6-a076-be6535a4fe6a")
+			(uuid "db5b5404-fe84-4daf-be1f-ba23fcd742a2")
 		)
 		(pin "2"
-			(uuid "83162662-7308-48c6-82b7-ae9f9d26ba45")
+			(uuid "38895739-dcca-435c-bceb-27aaa2804842")
 		)
 		(instances
 			(project "RoamView"
@@ -1795,7 +1795,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6c3e2ba7-a9c0-4fca-99b2-957803fb572a")
+		(uuid "9c5ecf28-ceb2-4a4e-a992-266bcd7ceea7")
 	)
 	(label "MH_GND"
 		(at 30.48 181.61 90)
@@ -1805,7 +1805,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "95452d3f-1663-4174-b011-8496c78584d1")
+		(uuid "0d233fdb-3c2b-45d2-ad25-f0de18c07552")
 	)
 	(wire
 		(pts
@@ -1816,7 +1816,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "167cb430-0392-48d1-84f0-e25b10c4ef7f")
+		(uuid "065dc519-66c5-4a42-87e0-14ef8c7c7233")
 	)
 	(symbol
 		(lib_id "RoamView:GND")
@@ -1828,7 +1828,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "de6edfe6-ce61-4080-b3e5-44f7ac2f74e6")
+		(uuid "e2bdeb42-cb11-4877-ab06-a4352d88e05f")
 		(property "Reference" "#PWR9025"
 			(at 30.48 200.31 0)
 			(show_name no)
@@ -1884,7 +1884,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "ab2d889e-bff8-431c-affd-61fe377d7e74")
+			(uuid "90b91e83-c3fd-41e0-8a73-ce70b1fae4a2")
 		)
 		(instances
 			(project "RoamView"
@@ -1904,7 +1904,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "d2d450dd-5dd0-41ed-8d1c-0222e8c9e73a")
+		(uuid "26642ac3-e63d-4e24-9281-ed12bb76c926")
 	)
 	(rectangle
 		(start 101.6 150)
@@ -1917,7 +1917,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "442008bb-8831-4f1b-8ee6-b4fb7ae46b81")
+		(uuid "5923981e-1314-48b1-a6a0-6ac57e983f9a")
 	)
 	(text "PLUG-IN MODULES (BOM ONLY)"
 		(exclude_from_sim no)
@@ -1929,7 +1929,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "0e11d2cb-f978-4d72-aa2e-99a76dae6096")
+		(uuid "7d2bbae5-f318-44f7-8276-049579717fb1")
 	)
 	(symbol
 		(lib_id "RoamView:Module_BOM")
@@ -1941,7 +1941,7 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "3de23e9a-9778-48a1-a7c3-28f4690748d9")
+		(uuid "0b8bce3b-5ac8-4174-a12a-450bf3b49d04")
 		(property "Reference" "A10"
 			(at 114.3 158.75 0)
 			(show_name no)
@@ -2037,7 +2037,7 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "3dfab476-a76d-42e6-850c-eda13324c31f")
+		(uuid "f4e10e6e-9421-4106-9b5f-c566cfb22ee4")
 		(property "Reference" "A11"
 			(at 114.3 163.83 0)
 			(show_name no)
@@ -2133,7 +2133,7 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "c8eb79ca-23f2-4432-8533-e1ee5e748b83")
+		(uuid "509e26bb-6b36-4f08-b3ed-d974d0d671bd")
 		(property "Reference" "A12"
 			(at 114.3 168.91 0)
 			(show_name no)
@@ -2229,7 +2229,7 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "dae68646-0032-4595-93ed-3f68a913a72a")
+		(uuid "25f81da2-8d87-4371-adc4-2d7b79ac4bca")
 		(property "Reference" "A13"
 			(at 114.3 173.99 0)
 			(show_name no)
@@ -2325,7 +2325,7 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "5871a928-2ca6-4a62-81ec-614f79ab1670")
+		(uuid "c468f304-6125-4142-aa56-577a1c41c46d")
 		(property "Reference" "A14"
 			(at 114.3 179.07 0)
 			(show_name no)
@@ -2421,7 +2421,7 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "8035af83-c177-4fb3-a925-3586abadecbd")
+		(uuid "63493476-0c61-430b-94bc-0677e43953a0")
 		(property "Reference" "A15"
 			(at 114.3 184.15 0)
 			(show_name no)
@@ -2517,7 +2517,7 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "f83f6479-2028-4874-96d1-f7059b94040d")
+		(uuid "cd426a9b-ac9c-430b-874b-9bd014b8f499")
 		(property "Reference" "A16"
 			(at 114.3 189.23 0)
 			(show_name no)

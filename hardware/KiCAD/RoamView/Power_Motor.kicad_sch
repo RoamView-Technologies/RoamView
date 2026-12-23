@@ -3868,6 +3868,148 @@
 				)
 			)
 		)
+		(symbol "RoamView:Conn_L_02_GND1"
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_L_02"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_L_02_GND1_0_1"
+				(rectangle
+					(start -2.54 2.54)
+					(end 2.54 -2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.54 1.27)
+						(xy -1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.54 -1.27)
+						(xy -1.27 -1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "Conn_L_02_GND1_1_1"
+				(pin passive line
+					(at -5.08 1.27 0)
+					(length 2.54)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -1.27 0)
+					(length 2.54)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "RoamView:SW_Conn_SPST_VH3"
 			(pin_numbers
 				(hide yes)
@@ -4264,7 +4406,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "bf9c8819-f359-4045-9429-31080b33fc18")
+		(uuid "22ce31cf-4a5b-45b5-9ef2-bcfb7cc8af4d")
 	)
 	(global_label "VBUS"
 		(shape passive)
@@ -4276,7 +4418,7 @@
 			)
 			(justify left)
 		)
-		(uuid "86f6ffd7-82da-4d3f-93b1-7288a3badb59")
+		(uuid "f057b944-dc6a-40c0-bcf9-27f8582f7f29")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 184.15 15.24 0)
 			(hide yes)
@@ -4355,7 +4497,7 @@
 			)
 			(justify right)
 		)
-		(uuid "0b4963bc-fa30-41f6-a671-7a4efe36649c")
+		(uuid "f08feb20-1797-4ddb-a26a-5cba0e90ecc8")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 59.69 15.24 0)
 			(hide yes)
@@ -4378,7 +4520,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e62099e3-488b-4b61-be6f-ac8f980586db")
+		(uuid "780017f9-0b99-4d99-8165-e3057e3793de")
 	)
 	(wire
 		(pts
@@ -4600,7 +4742,7 @@
 		)
 	)
 	(symbol
-		(lib_id "RoamView:Conn_L_02")
+		(lib_id "RoamView:Conn_L_02_GND1")
 		(at 173.99 74.93 0)
 		(unit 1)
 		(body_style 1)
@@ -4685,11 +4827,11 @@
 				)
 			)
 		)
-		(pin "1"
-			(uuid "763ab10d-d85c-53be-be45-935b559e75ee")
-		)
 		(pin "2"
-			(uuid "c144663a-1c8f-5f1b-899b-551feacae866")
+			(uuid "86ab099b-b060-48e7-9401-db1eecab9636")
+		)
+		(pin "1"
+			(uuid "5d30f2aa-e473-46ba-96b4-2d56e7c390bc")
 		)
 		(instances
 			(project "RoamView"
@@ -5316,28 +5458,28 @@
 			)
 		)
 		(pin "1"
-			(uuid "4c10ac08-473c-4498-b197-6434edb2c98a")
+			(uuid "9497cba3-7385-45b5-8994-131c58987d76")
 		)
 		(pin "2"
-			(uuid "0bfbad60-3a58-4071-acaf-943ac43296f1")
+			(uuid "245a3f5e-5d85-4426-8061-57012f90a36e")
 		)
 		(pin "3"
-			(uuid "bbc316e7-703b-4a76-92bb-246dc1d29ea9")
+			(uuid "2a0963ce-9a35-4bab-9816-a29565a35bb8")
 		)
 		(pin "4"
-			(uuid "d121bd3f-2825-45e2-8564-964ee7b9f298")
+			(uuid "adc3c782-1835-4dcd-b9d6-f51a6ba3d001")
 		)
 		(pin "5"
-			(uuid "17ff3d3b-6408-409f-8051-370fcc09744e")
+			(uuid "9f93e9d5-786e-473f-9257-9ed1f7c42859")
 		)
 		(pin "6"
-			(uuid "79dc5d87-fa49-4574-a310-fcf075a703a7")
+			(uuid "f6303b75-5478-4a2f-9395-2cf873a1298f")
 		)
 		(pin "7"
-			(uuid "5b800288-7b87-416c-8667-13244ac08688")
+			(uuid "57a64a4a-e605-410a-a923-475c9f8bb690")
 		)
 		(pin "8"
-			(uuid "cd577639-bb72-4a04-b37e-bc3c703ba98c")
+			(uuid "648e6e17-cb8d-4828-8b2a-c63f3040a130")
 		)
 		(instances
 			(project "RoamView"
@@ -5435,7 +5577,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "cf721434-fbab-4b00-b9db-8898f4899d44")
+		(uuid "c96f4fa4-79c3-4bd4-b2cf-b6d3e37d98c8")
 	)
 	(global_label "VMOT"
 		(shape passive)
@@ -5447,7 +5589,7 @@
 			)
 			(justify left)
 		)
-		(uuid "73f5f694-629a-423c-b224-b571883af408")
+		(uuid "5a0fc98c-af90-4deb-968c-9c63bdfbf8ce")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 158.75 67.31 0)
 			(hide yes)
@@ -5470,7 +5612,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "bc9f9973-0228-45cb-b5bb-1f5833e54cf3")
+		(uuid "6a70854e-04c6-4c4d-8f53-20c3378e3a2a")
 	)
 	(wire
 		(pts
@@ -5481,7 +5623,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a3b6fbf5-155b-473a-9d50-45cfac978280")
+		(uuid "41bf9af6-a29e-4d72-be6b-16b8999e9d3b")
 	)
 	(label "RLY_COM"
 		(at 90.17 41.91 0)
@@ -5491,7 +5633,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "e0fb6e7f-0e7c-4240-9e68-8d444930aaf6")
+		(uuid "cdf95ef3-c637-4a90-a052-ed19668cfaa3")
 	)
 	(wire
 		(pts
@@ -5502,7 +5644,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "77d360e6-406e-4d9b-b61f-4511a882402c")
+		(uuid "42cd45ef-73eb-4e82-b8da-e48ade63e6a9")
 	)
 	(label "VMOT_SW"
 		(at 96.52 73.66 180)
@@ -5512,7 +5654,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "c63d1e85-ac36-46e8-86ac-1b1b98fca33a")
+		(uuid "74f23f7d-c914-4503-95e4-9ee2ac692009")
 	)
 	(wire
 		(pts
@@ -5523,7 +5665,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "be985847-368c-427c-8ed1-a8a0069b7ee2")
+		(uuid "8dcdba7c-110e-45be-af72-bd19e913b2e5")
 	)
 	(global_label "+5V_B"
 		(shape passive)
@@ -5535,7 +5677,7 @@
 			)
 			(justify right)
 		)
-		(uuid "fd2545a6-6bc4-4c35-97b4-d2015852ac4e")
+		(uuid "fb43d7a8-4823-4a46-be9a-cf8d87af9ce1")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 52.07 55.88 0)
 			(hide yes)
@@ -5558,7 +5700,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "15c055b5-cf28-43cc-98a7-aa2f0e17044c")
+		(uuid "dee76726-e786-411d-9603-593d2d3982f4")
 	)
 	(label "RCSW_VRC"
 		(at 67.31 55.88 0)
@@ -5568,7 +5710,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "ff15cc46-fd4e-4510-992c-09c28ef65866")
+		(uuid "ac4c0cf2-fc28-4688-b700-3bf7f0b645b4")
 	)
 	(symbol
 		(lib_id "RoamView:Conn_L_02")
@@ -5580,7 +5722,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "b0840e14-a944-464c-ad33-9bb2d47aa200")
+		(uuid "972c9f81-5e5e-4b25-8a41-504fdcfbd036")
 		(property "Reference" "J27"
 			(at 74.93 68.58 0)
 			(show_name no)
@@ -5668,10 +5810,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "f8efff69-5393-464b-86c4-f6241424dc42")
+			(uuid "08e181fe-f0f6-4caf-8e22-f684019648ac")
 		)
 		(pin "2"
-			(uuid "3f66f279-f6ef-484e-8a82-1bc675caab59")
+			(uuid "73560e78-1e1f-4241-9362-4c6447a95875")
 		)
 		(instances
 			(project "RoamView"
@@ -5691,7 +5833,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "549114cd-a97e-4907-970b-672fe1cb2772")
+		(uuid "5974e515-2d6c-4cc5-bedb-13c83b541c35")
 	)
 	(label "RLY_COM"
 		(at 67.31 71.12 180)
@@ -5701,7 +5843,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "444f54dd-be7d-4298-b9c8-6e610f291e1a")
+		(uuid "6cfd64df-776b-4bae-8f08-5c08f7c3c65b")
 	)
 	(wire
 		(pts
@@ -5712,7 +5854,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "93f95c6c-d71d-4e0e-8d45-670e651e78b8")
+		(uuid "09255722-61b2-41e0-a305-e511a935bac9")
 	)
 	(label "VMOT_SW"
 		(at 67.31 73.66 180)
@@ -5722,7 +5864,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "64b42157-54c5-4dbc-939c-d54eb9b7fd26")
+		(uuid "6b16c421-7fc6-4cf7-a177-f24604eccde4")
 	)
 	(symbol
 		(lib_id "RoamView:74AHCT1G125")
@@ -5734,7 +5876,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "ab09246a-31bc-43cd-9ae4-f9a4d34ae40f")
+		(uuid "8ea02bb9-883a-4f12-a960-cf57aa079769")
 		(property "Reference" "U9"
 			(at 50.8 110.49 0)
 			(show_name no)
@@ -5813,19 +5955,19 @@
 			)
 		)
 		(pin "1"
-			(uuid "5b956913-489c-4f3e-9643-0bf11eb99d2f")
+			(uuid "63267a59-8db2-4761-82f4-98897b829f22")
 		)
 		(pin "2"
-			(uuid "93ed51fe-84e9-4c10-94ad-4d9bfa36d4a4")
+			(uuid "a2974268-7fc6-48ae-b7b0-b80180944249")
 		)
 		(pin "3"
-			(uuid "9bd71435-677f-426d-a652-71cc843c4a36")
+			(uuid "cfcb4442-43bd-4e98-9375-b818932dcbf8")
 		)
 		(pin "4"
-			(uuid "8734a077-a6bc-4d49-a60d-85df917fc5e4")
+			(uuid "81f34019-ffda-44c0-b1aa-9766decd4c5a")
 		)
 		(pin "5"
-			(uuid "261faa5c-4e7a-44e9-be28-e1b4194d73cd")
+			(uuid "89fb41f0-0f1c-497e-b8fd-80d0da2289b4")
 		)
 		(instances
 			(project "RoamView"
@@ -5845,7 +5987,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0dd3c3fa-4258-41e4-8640-a07d8bb7ac16")
+		(uuid "8f2a6b4b-510a-4288-b244-664abf034e31")
 	)
 	(symbol
 		(lib_id "RoamView:GND")
@@ -5857,7 +5999,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "d0cad16e-5447-47d1-951a-3af4e87aa46a")
+		(uuid "2a375dfa-e743-4dab-a4a8-006654de39e2")
 		(property "Reference" "#PWR9010"
 			(at 45.72 122.84 0)
 			(show_name no)
@@ -5914,7 +6056,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "e309ff82-10d7-4b30-93cf-86446aeaddbd")
+			(uuid "334d65eb-7455-4492-b8cd-7c00df3e5ace")
 		)
 		(instances
 			(project "RoamView"
@@ -5934,7 +6076,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c909a77c-5aa2-478a-958e-a7db5cc188a7")
+		(uuid "85ae6e26-f0fb-430b-95f2-d62ea6ff6667")
 	)
 	(global_label "RCSW_PWM"
 		(shape passive)
@@ -5946,7 +6088,7 @@
 			)
 			(justify right)
 		)
-		(uuid "fbe01b84-ef28-4eb2-a743-20fc2a32ce7a")
+		(uuid "8f25cc4c-5513-4d95-9b9d-fe5f8625f48e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 45.72 114.3 0)
 			(hide yes)
@@ -5969,7 +6111,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3863a665-59b4-42df-bf8b-5377da111737")
+		(uuid "8f60bbbc-fd3f-4c07-a1e8-c9f16371b256")
 	)
 	(symbol
 		(lib_id "RoamView:GND")
@@ -5981,7 +6123,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "e0535970-5972-48e5-b260-aa4763b09794")
+		(uuid "682f4c59-6a1b-498e-b6d7-e973dd5d5ad3")
 		(property "Reference" "#PWR9011"
 			(at 57.15 130.46 0)
 			(show_name no)
@@ -6037,7 +6179,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "937af9db-060b-4cf3-8ae3-1e6c0628b1f5")
+			(uuid "e5ccce58-3c98-49fc-8759-d759c58a59b3")
 		)
 		(instances
 			(project "RoamView"
@@ -6057,7 +6199,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "5a8fc05a-4bab-466b-8740-8e5a2b093626")
+		(uuid "86aae7f1-074b-481f-9706-4662bf121604")
 	)
 	(label "RCSW_IN"
 		(at 68.58 114.3 0)
@@ -6067,7 +6209,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "aa40e39d-91a3-4168-b0d5-4825b14e22fa")
+		(uuid "9d7961c4-695b-4edd-afbb-897d75b0be4b")
 	)
 	(wire
 		(pts
@@ -6078,7 +6220,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "da44517d-cdca-4ec4-83eb-3346b3d56552")
+		(uuid "d514aa0b-493f-4a11-aafd-d2d801a53fa0")
 	)
 	(global_label "+5V_B"
 		(shape passive)
@@ -6090,7 +6232,7 @@
 			)
 			(justify left)
 		)
-		(uuid "fa49cd8e-6053-446a-a50a-7a7c381a6921")
+		(uuid "53340f29-fd04-436b-aba6-0bdd811b898e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 57.15 106.68 0)
 			(hide yes)
@@ -6114,7 +6256,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "b4e38ba7-311e-4228-94fb-654c13a054cc")
+		(uuid "f41d4355-427a-4e9e-ab49-19707b9ea4e7")
 		(property "Reference" "R2"
 			(at 34.04 127 0)
 			(show_name no)
@@ -6171,10 +6313,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "e102dc9f-e02f-436b-8c41-3814aeee9bc2")
+			(uuid "b47fce71-8e9e-49a5-931f-7797f4971a03")
 		)
 		(pin "2"
-			(uuid "3d327c15-de0f-4235-857a-8ed55cd7e27c")
+			(uuid "0ec594d3-36e5-4238-a328-555ede6833ef")
 		)
 		(instances
 			(project "RoamView"
@@ -6194,7 +6336,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3148a881-dede-464b-b465-f99b1e49b394")
+		(uuid "0e085c91-5720-4ade-b6d7-acb96fc6208b")
 	)
 	(global_label "RCSW_PWM"
 		(shape passive)
@@ -6206,7 +6348,7 @@
 			)
 			(justify left)
 		)
-		(uuid "a8ce485a-1794-4d5a-aab9-911f46ae18b5")
+		(uuid "0faf06a5-4ede-423c-a192-6232c1bc4e39")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 31.75 121.92 0)
 			(hide yes)
@@ -6229,7 +6371,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "9595d512-46cb-4e7b-b693-0f45265361cf")
+		(uuid "230f47df-d79f-45e1-9f4e-3867f1dd37ce")
 	)
 	(symbol
 		(lib_id "RoamView:GND")
@@ -6241,7 +6383,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "13b13606-f2d7-4806-9319-39a1ebf07a39")
+		(uuid "d73c535b-9640-40bd-a2c5-d9217803cd60")
 		(property "Reference" "#PWR9012"
 			(at 31.75 140.62 0)
 			(show_name no)
@@ -6297,7 +6439,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "1198b069-b2dd-40e9-8b99-59fdb494adb5")
+			(uuid "f3b7b521-10d9-4477-955f-e7d5db92c314")
 		)
 		(instances
 			(project "RoamView"
@@ -6318,7 +6460,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "03663b59-72a1-4c00-823a-3c9b526fe60a")
+		(uuid "2cc83ef7-ea2f-43e3-a080-956a08b464bc")
 		(property "Reference" "C46"
 			(at 22.35 127 0)
 			(show_name no)
@@ -6375,10 +6517,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "40f56f2e-ece7-4549-9574-24ad6e3be15b")
+			(uuid "90bc0d1b-8b5a-423d-a7f3-34ead9da20cd")
 		)
 		(pin "2"
-			(uuid "ab276f77-1b1b-43e8-a85a-19617fde653c")
+			(uuid "cbce1db5-627e-4ff4-8150-597dcda36298")
 		)
 		(instances
 			(project "RoamView"
@@ -6398,7 +6540,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "49e5e2cd-6bb8-4ffb-ae38-fac0f38268b4")
+		(uuid "ba5cb74c-c384-43a3-ad68-0558ca0269fb")
 	)
 	(global_label "+5V_B"
 		(shape passive)
@@ -6410,7 +6552,7 @@
 			)
 			(justify left)
 		)
-		(uuid "9354434f-8d4a-40fa-8b85-4d31a1b72320")
+		(uuid "62b795d9-a68b-4e48-bc83-64898142b62e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 19.05 121.92 0)
 			(hide yes)
@@ -6433,7 +6575,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "53a3c945-20f4-443d-b5c2-d3505032a2f0")
+		(uuid "2e51a579-8a19-4958-871d-6add15e5ce07")
 	)
 	(symbol
 		(lib_id "RoamView:GND")
@@ -6445,7 +6587,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "79344c71-d813-47e6-a8c9-9845792f7bc4")
+		(uuid "b30170e5-0757-4e8c-bef1-5a5927502471")
 		(property "Reference" "#PWR9013"
 			(at 19.05 140.62 0)
 			(show_name no)
@@ -6501,7 +6643,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "5b1ba681-7c6e-49d2-844a-e430c550f352")
+			(uuid "7ad917fb-4a96-480d-8a3e-4713ede49a7f")
 		)
 		(instances
 			(project "RoamView"
@@ -6522,7 +6664,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "74084225-eee3-44a5-8aa4-7bd1e1aff5d2")
+		(uuid "3320588a-5144-41e1-93c8-1e06264f6cc1")
 		(property "Reference" "J26"
 			(at 97.79 110.49 0)
 			(show_name no)
@@ -6599,13 +6741,13 @@
 			)
 		)
 		(pin "1"
-			(uuid "a1c1965b-5438-4748-a059-63a255b87cf7")
+			(uuid "a91e7bf5-2e70-4077-884b-9bf8a1049e24")
 		)
 		(pin "2"
-			(uuid "3fa05d95-738c-4e6f-b750-19c9b502f54f")
+			(uuid "b8fb8e14-4d81-4628-8d42-02016cd264d6")
 		)
 		(pin "3"
-			(uuid "0afb1a94-6bb8-481f-a20e-82c69f5f65a5")
+			(uuid "fb9f5341-9a00-4669-9fa1-86869611f8a5")
 		)
 		(instances
 			(project "RoamView"
@@ -6625,7 +6767,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f3640066-309d-4a66-a737-56f5bd0778c5")
+		(uuid "f970876c-3d19-47ff-a8c2-7645946d9df7")
 	)
 	(symbol
 		(lib_id "RoamView:GND")
@@ -6637,7 +6779,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "ec10e63e-c8f1-4379-9f42-90fab611ce71")
+		(uuid "7452fa20-5b86-48b3-8c27-7ed7476fabeb")
 		(property "Reference" "#PWR9014"
 			(at 90.17 119.03 0)
 			(show_name no)
@@ -6694,7 +6836,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "3cbc2731-5fc8-461b-8755-1fa78680341d")
+			(uuid "796c63f0-9040-441d-824e-e9ad799a983b")
 		)
 		(instances
 			(project "RoamView"
@@ -6714,7 +6856,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ed69a26d-7b09-4518-92e3-a55e8349179d")
+		(uuid "c5ae2146-6bd3-48e0-8b80-b5c6688a39f7")
 	)
 	(label "RCSW_VRC"
 		(at 90.17 115.57 180)
@@ -6724,7 +6866,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "d99839e3-592d-4dd0-86bb-78e8a8e9f6cb")
+		(uuid "1b586a79-5ab3-484e-8974-cef43efeecbe")
 	)
 	(wire
 		(pts
@@ -6735,7 +6877,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f6d97a01-edfd-4c1d-8dc3-5129e4386834")
+		(uuid "08e5bb5f-db51-4551-aa3f-bf41ef637d66")
 	)
 	(label "RCSW_IN"
 		(at 90.17 118.11 180)
@@ -6745,7 +6887,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "1ce47033-0e75-4bdd-b9bf-226537594d4c")
+		(uuid "1a08a211-0dca-4407-b0b8-fd54ace22a7c")
 	)
 	(symbol
 		(lib_id "RoamView:Pololu_2804_RC_Relay")
@@ -6757,7 +6899,7 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "9dc835fc-ffb3-4815-85b8-6736dfbaadaf")
+		(uuid "c2d41170-d3cd-446e-9298-7b518dd575f4")
 		(property "Reference" "A2"
 			(at 140.97 124.46 0)
 			(show_name no)
@@ -6845,28 +6987,28 @@
 			)
 		)
 		(pin "1"
-			(uuid "f1afa149-da66-4aba-98df-434af8846521")
+			(uuid "07e2d281-3d46-42a2-ba8d-b4f136f109a7")
 		)
 		(pin "2"
-			(uuid "fa4d024c-4b79-438f-8e59-5bb312511589")
+			(uuid "1f7ae225-bb87-47b0-bde3-14b222590db2")
 		)
 		(pin "3"
-			(uuid "fdeb9013-2810-45f9-a5e2-19c38cae4b96")
+			(uuid "253538d1-30d2-41cd-ac8f-979bad6f1e63")
 		)
 		(pin "4"
-			(uuid "7dad2961-0f46-4808-8138-d514cefc164b")
+			(uuid "6e3c298e-0a56-4053-aa3e-bb524e18c2ac")
 		)
 		(pin "5"
-			(uuid "6a5893b3-ecd4-4967-811d-52c5a17753a6")
+			(uuid "5e98b3b5-0077-440f-9244-01a7170857fb")
 		)
 		(pin "6"
-			(uuid "38fa66dc-b815-4c85-99af-2760e7ee8dff")
+			(uuid "e44f1e09-ca38-4a6e-9c2d-1b638073d96c")
 		)
 		(pin "7"
-			(uuid "3be7e264-0d16-49c7-b3e0-7a1c02ead569")
+			(uuid "4465834b-ae30-4adb-9270-898aed4915ae")
 		)
 		(pin "8"
-			(uuid "6738d3fe-de0e-44fa-b95b-90e28b4080ef")
+			(uuid "9a1c42b6-c598-41aa-a3e5-318e5daf0c16")
 		)
 		(instances
 			(project "RoamView"
@@ -6886,7 +7028,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "61ebcb7a-5efd-48f2-9664-df5650e2f4ef")
+		(uuid "c11f0775-48a3-405d-bead-39bdc46b2c0e")
 	)
 	(symbol
 		(lib_id "RoamView:GND")
@@ -6898,7 +7040,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "1de73b37-6844-4d78-9de0-2ff6e54dcda0")
+		(uuid "64097f53-fa5c-4d18-aa29-396b646f0e8a")
 		(property "Reference" "#PWR9015"
 			(at 128.27 134.27 0)
 			(show_name no)
@@ -6955,7 +7097,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "73326c30-96ef-47bb-933f-51066c551e94")
+			(uuid "252a3f4b-60c3-4ea8-bab8-ba555c132f88")
 		)
 		(instances
 			(project "RoamView"
@@ -6975,7 +7117,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7cc48b90-faac-42c3-be42-0ce7aec56fcf")
+		(uuid "22c680c5-bd0c-4361-b25c-8d5996e6debf")
 	)
 	(label "RCSW_VRC"
 		(at 128.27 130.81 180)
@@ -6985,7 +7127,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "b702c6b3-5434-4fcf-a19f-d709de434a3f")
+		(uuid "e131b23a-d273-42d8-9a48-2f7175984626")
 	)
 	(wire
 		(pts
@@ -6996,7 +7138,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "92d3dd0c-bc54-4c18-9f42-09e83fd7663e")
+		(uuid "04c6f20a-9369-4b4a-a990-caacd1210430")
 	)
 	(label "RCSW_IN"
 		(at 128.27 133.35 180)
@@ -7006,15 +7148,15 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "f18c3cbf-2ad3-4c9e-9f44-8d479e89935c")
+		(uuid "54728772-4166-4ac2-aa37-02a07fd120f2")
 	)
 	(no_connect
 		(at 130.81 135.89)
-		(uuid "f3607c59-438b-44a4-bfde-c3913e692c03")
+		(uuid "eef99f43-47ec-4ac7-bf6c-53ebe8dd56f3")
 	)
 	(no_connect
 		(at 130.81 138.43)
-		(uuid "457c9de2-cc2f-4a73-ad36-46e54f42994d")
+		(uuid "0455fdfe-5f4c-43ac-848c-de62a5e1b6bf")
 	)
 	(wire
 		(pts
@@ -7025,7 +7167,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c4137980-539a-417f-8b72-8c9de79d255b")
+		(uuid "fdd03cee-f1e3-4881-a8ad-dc10889b9359")
 	)
 	(label "RLY_COM"
 		(at 153.67 128.27 0)
@@ -7035,7 +7177,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "95453c24-fad0-4093-bfbf-65a94dcf109f")
+		(uuid "aab1a242-df82-4440-beda-da48122db338")
 	)
 	(wire
 		(pts
@@ -7046,7 +7188,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "68e687ca-2276-4e1a-a6a0-644f315aff5d")
+		(uuid "4267221f-019a-48af-b143-f24f4e7f7c6e")
 	)
 	(label "VMOT_SW"
 		(at 153.67 130.81 0)
@@ -7056,18 +7198,18 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "382f07b2-44dd-427b-a2be-0c90a71a746c")
+		(uuid "7e78b447-27fe-4999-bec1-fc6370fc307f")
 	)
 	(no_connect
 		(at 151.13 133.35)
-		(uuid "1ba1dcff-537c-47ff-ab59-f584e64e9a50")
+		(uuid "92e077a0-5d02-4a40-8989-3539069a7c22")
 	)
 	(no_connect
 		(at 104.14 62.23)
-		(uuid "09cecf27-4bd5-43a4-bf66-f0462009c6a7")
+		(uuid "8e14c118-d36c-4470-9b36-95a8d7387f26")
 	)
 	(no_connect
 		(at 124.46 62.23)
-		(uuid "d183346f-e71f-4b74-afaa-2210ecce1410")
+		(uuid "3928f539-4b0b-47ca-ad26-83d07498dcb6")
 	)
 )

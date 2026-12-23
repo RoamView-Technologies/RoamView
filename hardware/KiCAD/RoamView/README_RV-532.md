@@ -158,8 +158,8 @@ Rules:
 
 | Family (pins) | Connectors | Pinout | Notes |
 |---|---|---|---|
-| XT60 | J1 | BATT+, BATT- | battery |
-| XT30 | J6 | VMOT, GND | to DFR0601 |
+| XT60 | J1 | BATT-, BATT+ (pad 1 is minus on the footprint) | battery |
+| XT30 | J6 | GND, VMOT (pad 1 is minus) | to DFR0601 |
 | JST VH (2) | J3, J4 | +5V, GND | Pi 5 and OAK power, interchangeable (both 5 V) |
 | JST VH (3) | J24 | F1 out, (none), switch out | main switch; middle pin empty so no 2-pin plug fits |
 | JST XH (2) | J25 | +5V_B, RCSW_VRC | E-stop NC #1 |
